@@ -1229,7 +1229,6 @@ def define_day_config(cosipy_yaml_input,lib_dir,dir_mon):
     import io
     from funzioni_comuni import change_yaml_file,extract_date_strings,check_start_stop_time,change_single_level_sub_files
     new_year,new_year_short,new_month,new_day,new_fraction=extract_date_strings(dir_mon)
-    
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
@@ -1244,7 +1243,7 @@ def define_day_config(cosipy_yaml_input,lib_dir,dir_mon):
             data_yaml2=change_yaml_file(data_yaml,new_year,new_month,new_day,new_fraction)
 
             save_new_file=dir_mon+new_year+"_"+new_month+"/"+new_year_short+new_month+new_day+"/auxil/"
-            new_config_name="pipeline_Comprehensive_"+new_year_short+new_month+new_day+new_fraction+".yaml"
+            new_config_name="pipeline_Comprehensive_GCT_"+new_year_short+new_month+new_day+new_fraction+".yaml"
 
             data_yaml2['general_pipeline_config']['year']=str(new_year)
             data_yaml2['general_pipeline_config']['month']=str(new_month)
@@ -1262,24 +1261,32 @@ def define_day_config(cosipy_yaml_input,lib_dir,dir_mon):
         except yaml.YAMLError as exc:
             print(exc)
 
+    print('save_path2 for full config ',save_path2)
     # check min and max time of the unbinned input file. Save the info in a tmp file
-    start_time,stop_time=check_start_stop_time(lib_dir,cosipy_yaml_input,'/home/gamma/workspace/data/')
+    start_time,stop_time=check_start_stop_time(lib_dir,save_path2,'/home/gamma/workspace/data/')
 
+    trigger_list2=""
+    anomaly_config_file2=""
+    cnn_config_file2=""
+    full_config2 = Configurator.open(save_path2)
+    trigger_list2=full_config2["general_pipeline_config"]["external_trigger_list"]
+    anomaly_config_file2 = full_config2["general_pipeline_config"]["anomaly_config"]
+    cnn_config_file2 =  full_config2["general_pipeline_config"]["cnn_config"]
+    print("NEWFILES CHECK ",trigger_list2,anomaly_config_file2,cnn_config_file2)
+    
+    # updating external trigger list yaml
+    newName_list=change_single_level_sub_files(trigger_list2,dir_mon,new_year,new_month,new_day,new_fraction,new_year_short)
+    # updating anomaly yaml
+    newName_anomaly=change_single_level_sub_files(anomaly_config_file2,dir_mon,new_year,new_month,new_day,new_fraction,new_year_short)
+    # updating cnn yaml
+    newName_cnn=change_single_level_sub_files(cnn_config_file2,dir_mon,new_year,new_month,new_day,new_fraction,new_year_short)
+        
     # file external file names 
     externalFilesNames=[]
-    with open(trigger_list, "r", encoding="utf-8") as f:
-        dati = yaml.safe_load(f)
-    
-    for line_file_name in dati["trigger_files"]:
-        externalFilesNames.append(str(line_file_name))
-
-    # updating external trigger list yaml
-    newName_list=change_single_level_sub_files(trigger_list,dir_mon,new_year,new_month,new_day,new_fraction,new_year_short)
-    # updating anomaly yaml
-    newName_anomaly=change_single_level_sub_files(anomaly_config_file,dir_mon,new_year,new_month,new_day,new_fraction,new_year_short)
-    
-    # updating cnn yaml
-    newName_cnn=change_single_level_sub_files(cnn_config_file,dir_mon,new_year,new_month,new_day,new_fraction,new_year_short)
+    with open(newName_list, "r") as f:
+        dati2 = yaml.safe_load(f)
+        for line_file_name in dati2["trigger_files"]:
+            externalFilesNames.append(str(line_file_name))
 
     return save_path2,start_time,stop_time,externalFilesNames,len(externalFilesNames),newName_list,newName_anomaly,newName_cnn
 

@@ -22,8 +22,7 @@ def build_custom(dag):
         "/home/gamma/airflow/pipeline/comprehensive-transient-analysis-pipeline.cfmodule/comprehensive_transient_pipeline/",
     )
 
-    cosipy_yaml_input_file_first = "/home/gamma/workspace/data/pipeline_Comprehensive_GeD_2.yaml"
-    
+    cosipy_yaml_input_file_first = "/home/gamma/workspace/data/pipeline_Comprehensive_GCT.yaml"
     #######################################
     # full-sky light curve
     def light_curve(config_path: str, lib_dir: str):
@@ -154,9 +153,7 @@ def build_custom(dag):
         import sys
         import yaml
         sys.path.append(lib_dir)
-        from funzioni_comuni import count_trigger_num
         print('External trigger number ',ext_trigg_list_num)
-        # if num_trigger>0:
         if int(ext_trigg_list_num)>0:
             return "TSMap_external"
         else:

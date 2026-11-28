@@ -337,10 +337,11 @@ def read_trigger_content_multiple_yaml(lib_dir,filelistname):
     from yayc import Configurator
     import yaml
     
+    numFiles_trigger = 0
     with open(filelistname, "r", encoding="utf-8") as f:
         dati = yaml.safe_load(f)
-    
-    numFiles_trigger = len(dati.get("trigger_files"))
+        numFiles_trigger = len((dati).get("trigger_files"))
+        
     print(numFiles_trigger," yaml trigger files detected")
     externalTrigger_start=torch.zeros(int(numFiles_trigger),dtype=torch.int64)
     externalTrigger_stop=torch.zeros(int(numFiles_trigger),dtype=torch.int64)
