@@ -459,6 +459,28 @@ def build_custom(dag):
         dag=dag,
     )
     
+    #  post process
+    def post_process_funct(config_path: str, lib_dir: str,monit_dir: str):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import post_process_f
+        post_process_f(config_path,lib_dir,monit_dir)
+    
+    post_process = ExternalPythonOperator(
+        task_id="post_process",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=post_process_funct,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            "monit_dir": monitor_data(),
+        },
+        dag=dag,
+    )
+
     #######################################
     
     #######################################
@@ -473,9 +495,8 @@ def build_custom(dag):
     check_external_funct>>ged_ts_map_external>>fittask_externaltrigger>>join2
     ged_ts_map_scan>>fittask_scan>>join2
     transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>join2
-    join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>save_fits>>build_alert_task
+    join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>save_fits>>build_alert_task>>post_process
     
-    #define_config>>save_fits
     ################################
 
 

@@ -1290,3 +1290,18 @@ def define_day_config(cosipy_yaml_input,lib_dir,dir_mon):
 
     return save_path2,start_time,stop_time,externalFilesNames,len(externalFilesNames),newName_list,newName_anomaly,newName_cnn
 
+def post_process_f(cosipy_yaml_input,lib_dir,monitor):
+    from yayc import Configurator
+    import sys
+    import subprocess
+    sys.path.append(lib_dir)
+
+    full_config = Configurator.open(cosipy_yaml_input)
+    unbinned_file_name=full_config["bindata_soubk"]["unbinned_data_file"]
+    output_dir=full_config["general_pipeline_config"]["directory_output"]
+    move_input_file=full_config["general_pipeline_config"]["move_input_file"]
+
+    unbinned_file_name_new=unbinned_file_name.replace(".fits","_analised.fits")
+    if move_input_file==True:
+        print('Moving input file ',monitor+"../"+unbinned_file_name,output_dir+"data_grbdc3_full_analyzed.fits")
+        subprocess.run('mv '+monitor+'../'+unbinned_file_name+' '+output_dir+"data_grbdc3_full_analyzed.fits", shell=True)

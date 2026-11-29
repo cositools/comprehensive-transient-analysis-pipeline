@@ -372,6 +372,8 @@ general_pipeline_config:
     /home/gamma/workspace/data/transient/2028_01/280101001u/current/products/
   directory_output_trigg:
     /home/gamma/workspace/data/transient/2028_01/280101001t/current/products/
+  move_input_file:
+    True
   external_trigger_list:
     /home/gamma/workspace/data/obs/2028_01/280101/auxil/ListOfTriggers.yaml
   ts_threshold:
