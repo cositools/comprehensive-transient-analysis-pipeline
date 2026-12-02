@@ -410,7 +410,7 @@ def build_custom(dag):
         dag=dag,
     )
     #######################################
-    '''
+    
     #######################################
     # Anomaly detection - EXTERNAL
     def transient_id_anomaly_ext(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -435,7 +435,7 @@ def build_custom(dag):
         dag=dag,
     )
     #######################################
-    '''
+    
     #######################################
     # CNN localization
     def localization_cnn(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -462,7 +462,7 @@ def build_custom(dag):
     )
     
     #######################################
-    '''
+    
     #######################################
     # CNN localization
     def localization_cnn_ext(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -487,7 +487,7 @@ def build_custom(dag):
         },
         dag=dag,
     )
-    '''
+    
     #  save transient fits files
     def transient_fits_save(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
@@ -548,11 +548,10 @@ def build_custom(dag):
     
     ged_ts_map_scan>>fittask_scan>>join2
     transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>join2
-    check_external_funct>>ged_ts_map_external
-    #check_external_funct>>join3
-    #join3>>[ged_ts_map_external,transient_id_anomaly_task_ext]
+    check_external_funct>>join3
+    join3>>[ged_ts_map_external,transient_id_anomaly_task_ext]
     ged_ts_map_external>>fittask_externaltrigger>>join2
-    #transient_id_anomaly_task_ext>>localization_cnn_task_ext>>join2
+    transient_id_anomaly_task_ext>>localization_cnn_task_ext>>join2
     join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>save_fits>>build_alert_task>>post_process
     
     ################################
