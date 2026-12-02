@@ -72,6 +72,11 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     out_file_AD = full_config3["file_out"]
     t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(directory_output+out_file_AD)
     diffstart=(t_loss_max-t_scan_start_source)/binning_time
+    
+    start_tmp=int(diffstart)-int(stepinterval)
+    if start_tmp<0: start_tmp=0
+    stop_tmp=int(diffstart)+int(stepinterval)
+    if stop_tmp>=binNumTime_new: stop_tmp=binNumTime_new-1
 
     FileName=directory_output+"FileOut_test_3DCNN_"
     numberEventstest=1
@@ -105,7 +110,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     lightCurveMax-=widthanalyze*25
     rescalingFactor=lightCurveMax/1000. # Temporary solution for the extremely bright events. The training is done on events with integral of the order of 1000 CTS
     
-    image_for_input = imagePlotX_Z_t_test[0:1,:,:,:,int(diffstart)-int(stepinterval):int(diffstart)+int(stepinterval)+1].sum(dim=4) * (20./float(widthanalyze)) / rescalingFactor
+    image_for_input = imagePlotX_Z_t_test[0:1,:,:,:,int(start_tmp):int(stop_tmp)+1].sum(dim=4) * (20./float(widthanalyze)) / rescalingFactor
     outTEST=model(image_for_input)
     latMax=np.rad2deg(outTEST[0,0].detach().numpy())
     longMax_cos=outTEST[0,1].detach().numpy()
@@ -115,7 +120,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     if longMax<0:
         longMax+=360
     
-    skymaptoplot = imagePlotX_Z_t_test[0,:,:,0:10,int(diffstart)-int(stepinterval):int(diffstart)+int(stepinterval)+1].sum(dim=3).sum(dim=2)
+    skymaptoplot = imagePlotX_Z_t_test[0,:,:,0:10,int(start_tmp):int(stop_tmp)+1].sum(dim=3).sum(dim=2)
 
     #####################################
     ori = load_ori(str(ori_file2))
