@@ -23,7 +23,9 @@ def build_custom(dag):
     )
 
     cosipy_yaml_input_file_first = "/home/gamma/workspace/data/pipeline_Comprehensive_GCT.yaml"
+    
     #######################################
+    
     # full-sky light curve
     def light_curve(config_path: str, lib_dir: str):
         import os
@@ -31,7 +33,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import basic_light_curve
+        from light_curve import basic_light_curve
         basic_light_curve(config_path,lib_dir)
 
     ged_light_curve = ExternalPythonOperator(
@@ -53,7 +55,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import execute_bindata_grb
+        from binning_data import execute_bindata_grb
         execute_bindata_grb(config_path,lib_dir,t_start,t_stop)
 
     ged_data_binning = ExternalPythonOperator(
@@ -78,7 +80,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import execute_bindata_background
+        from binning_data import execute_bindata_background
         execute_bindata_background(config_path,lib_dir,t_start,t_stop)
 
     ged_data_binning_bk = ExternalPythonOperator(
@@ -104,7 +106,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import execute_tsmap_scan
+        from ts_map import execute_tsmap_scan
         execute_tsmap_scan(config_path,lib_dir,t_start,t_stop)
 
     ged_ts_map_scan = ExternalPythonOperator(
@@ -130,7 +132,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import execute_tsmap_external
+        from ts_map import execute_tsmap_external
         execute_tsmap_external(config_path,lib_dir)
 
     ged_ts_map_external = ExternalPythonOperator(
@@ -147,7 +149,6 @@ def build_custom(dag):
     
     #######################################
     # Check for external triggers
-         
     def check_external_task(config_path: str, lib_dir: str,ext_trigg_list_num: int):
         import os
         import sys
@@ -155,7 +156,7 @@ def build_custom(dag):
         sys.path.append(lib_dir)
         print('External trigger number ',ext_trigg_list_num)
         if int(ext_trigg_list_num)>0:
-            return "TSMap_external"
+            return "join3"
         else:
             return None
     
@@ -169,7 +170,7 @@ def build_custom(dag):
 
         },
     )
-        
+    
     #######################################
     
     #######################################
@@ -177,7 +178,7 @@ def build_custom(dag):
     def execute_spectral_fit(config_path: str, lib_dir: str,model_fit: int, scan_flag: int, flag_CNN_in: int,t_start: int,t_stop: int):
         import sys
         sys.path.append(lib_dir)
-        from pipeline_functions import execute_threemlfit
+        from spectral_fit import execute_threemlfit
         execute_threemlfit(config_path,lib_dir,model_fit,scan_flag,flag_CNN_in,t_start,t_stop)
     
     fittask_externaltrigger = []
@@ -392,7 +393,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import anomaly_detection_autoencoder
+        from anomaly_detection import anomaly_detection_autoencoder
         anomaly_detection_autoencoder(config_path,lib_dir,t_start,t_stop)
 
     transient_id_anomaly_task = ExternalPythonOperator(
@@ -409,7 +410,32 @@ def build_custom(dag):
         dag=dag,
     )
     #######################################
-    
+    '''
+    #######################################
+    # Anomaly detection - EXTERNAL
+    def transient_id_anomaly_ext(config_path: str, lib_dir: str,t_start: int,t_stop: int):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from anomaly_detection import anomaly_detection_autoencoder_ext
+        anomaly_detection_autoencoder_ext(config_path,lib_dir,t_start,t_stop)
+
+    transient_id_anomaly_task_ext = ExternalPythonOperator(
+        task_id="AnomalyDetectionExternal",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=transient_id_anomaly_ext,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+        },
+        dag=dag,
+    )
+    #######################################
+    '''
     #######################################
     # CNN localization
     def localization_cnn(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -418,7 +444,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import cnn_locate
+        from cnn_localization import cnn_locate
         cnn_locate(config_path,lib_dir,t_start,t_stop)
 
     localization_cnn_task = ExternalPythonOperator(
@@ -436,6 +462,32 @@ def build_custom(dag):
     )
     
     #######################################
+    '''
+    #######################################
+    # CNN localization
+    def localization_cnn_ext(config_path: str, lib_dir: str,t_start: int,t_stop: int):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from cnn_localization import cnn_locate_ext
+        cnn_locate_ext(config_path,lib_dir,t_start,t_stop)
+
+    localization_cnn_task_ext = ExternalPythonOperator(
+        task_id="CNN_localization_ext",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=localization_cnn_ext,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+
+        },
+        dag=dag,
+    )
+    '''
     #  save transient fits files
     def transient_fits_save(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
@@ -487,14 +539,20 @@ def build_custom(dag):
 
     join = EmptyOperator(task_id="join")
     join2 = EmptyOperator(task_id="join2")
+    join3 = EmptyOperator(task_id="join3")
     
     ######### wiring definition #####
     
     define_config>>cleanup_task>>[ged_data_binning,ged_data_binning_bk]>>join
     join>>[ged_ts_map_scan,transient_id_anomaly_task,check_external_funct]
-    check_external_funct>>ged_ts_map_external>>fittask_externaltrigger>>join2
+    
     ged_ts_map_scan>>fittask_scan>>join2
     transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>join2
+    check_external_funct>>ged_ts_map_external
+    #check_external_funct>>join3
+    #join3>>[ged_ts_map_external,transient_id_anomaly_task_ext]
+    ged_ts_map_external>>fittask_externaltrigger>>join2
+    #transient_id_anomaly_task_ext>>localization_cnn_task_ext>>join2
     join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>save_fits>>build_alert_task>>post_process
     
     ################################
