@@ -180,6 +180,32 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
 
     pages.append(out_anomaly5.convert("RGB"))
 
+    font22 = ImageFont.truetype("DejaVuSans.ttf", 13)
+    font_anomaly_2 = ImageFont.truetype("DejaVuSans.ttf", 15)
+    for t in range(len(externalTrigger_start)):
+        img_anomaly_ext = Image.open(directory_output+'imageLoss_GalCoord_rot_'+str(int(t))+'.png')
+        txt_anomaly_ext = Image.new("RGBA", img_anomaly_ext.size)
+        out_anomaly_ext = Image.alpha_composite(img_anomaly_ext, txt_anomaly_ext)
+        draw_anomaly_ext = ImageDraw.Draw(txt_anomaly_ext)
+        draw_anomaly_ext.text((10, 10),'Anomaly detection loss projected. External trigger '+str(t),font=font_anomaly_2,fill=(255, 0, 0, 255))
+        draw_anomaly_ext.text((320, 40),'External start='+str(int(externalTrigger_start[t]))+' s',font=font22,fill=(255, 0, 0, 255))
+        draw_anomaly_ext.text((320, 60),'External stop='+str(int(externalTrigger_stop[t]))+' s',font=font22,fill=(255, 0, 0, 255))
+        out_anomaly_ext = Image.alpha_composite(img_anomaly_ext, txt_anomaly_ext)
+        out_anomaly_ext=out_anomaly_ext.resize(imgsize)
+        pages.append(out_anomaly_ext.convert("RGB"))
+
+    for t in range(len(externalTrigger_start)):
+        img_anomaly_ext2 = Image.open(directory_output+'CNNSignal_ext'+str(int(t))+'.png')
+        txt_anomaly_ext2 = Image.new("RGBA", img_anomaly_ext2.size)
+        out_anomaly_ext2 = Image.alpha_composite(img_anomaly_ext2, txt_anomaly_ext2)
+        draw_anomaly_ext2 = ImageDraw.Draw(txt_anomaly_ext2)
+        draw_anomaly_ext2.text((10, 10),'CNN output. External trigger '+str(t),font=font_anomaly_2,fill=(255, 0, 0, 255))
+        draw_anomaly_ext2.text((320, 40),'External start='+str(int(externalTrigger_start[t]))+' s',font=font22,fill=(255, 0, 0, 255))
+        draw_anomaly_ext2.text((320, 60),'External stop='+str(int(externalTrigger_stop[t]))+' s',font=font22,fill=(255, 0, 0, 255))
+        out_anomaly_ext2 = Image.alpha_composite(img_anomaly_ext2, txt_anomaly_ext2)
+        out_anomaly_ext2=out_anomaly_ext2.resize(imgsize)
+        pages.append(out_anomaly_ext2.convert("RGB"))
+        
     pages[0].save(
         directory_output+'maps_sequence.pdf',
         save_all=True,
