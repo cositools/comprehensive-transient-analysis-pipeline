@@ -73,11 +73,6 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(directory_output+out_file_AD)
     diffstart=(t_loss_max-t_scan_start_source)/binning_time
     
-    start_tmp=int(diffstart)-int(stepinterval)
-    if start_tmp<0: start_tmp=0
-    stop_tmp=int(diffstart)+int(stepinterval)
-    if stop_tmp>=binNumTime_new: stop_tmp=binNumTime_new-1
-
     FileName=directory_output+"FileOut_test_3DCNN_"
     numberEventstest=1
     t0_test=0
@@ -85,6 +80,11 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     data_full     = Histogram.open(str(input_file_name))
     binNumTime = int(data_full.project('Time').nbins)
     imagePlotX_Z_t_test = read_file_histo2(data_full,t0_test,t0_test+binNumTime,resolutionImage,binNumTime,FileName,binNumTime,numberEventstest,binning_time)
+
+    start_tmp=int(diffstart)-int(stepinterval)
+    if start_tmp<0: start_tmp=0
+    stop_tmp=int(diffstart)+int(stepinterval)
+    if stop_tmp>=binNumTime: stop_tmp=binNumTime-1
     
     model = CNN3D()
     state = torch.load(lib_dir+model_file)
