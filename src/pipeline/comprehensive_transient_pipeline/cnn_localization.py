@@ -362,8 +362,8 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         )
     
         plt.savefig(directory_output+'CNNSignal_ext'+str(n_t)+'.png')
-        
-        file_CNN_save = open(directory_output+out_file,'w')
+
+        file_CNN_save = open(directory_output+out_file.replace(".txt","_ext_"+str(n_t)+".txt"),'w')
         print('l= ',coordin_new.l.value*u.deg,' b= ',coordin_new.b.value*u.deg,file=file_CNN_save)
         print('tmax= ',int(t_init)+int(diffstart),' max= ', float(lightCurveMax),file=file_CNN_save)
         file_CNN_save.close()
