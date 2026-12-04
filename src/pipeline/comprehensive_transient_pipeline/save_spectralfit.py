@@ -92,6 +92,7 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
 
             name_var,value_var,errneg_var,errpos_var,unit_var,name_file = read_spectral_fit_info(numIndex,directory_output,'TSMap_'+modeltoplot)
             draw.text((0, 0),'TSMap external trigger',font=font3,fill=(255, 0, 0, 255))
+            draw.text((500, 100),'External trigger number '+str(numIndex),font=font,fill=(0, 0, 0, 255))
             draw.text((100, 110),'External start='+str(externalTrigger_start[numIndex])+' s',font=font2,fill=(255, 0, 0, 255))
             draw.text((100, 130),'External stop='+str(externalTrigger_stop[numIndex])+' s',font=font2,fill=(255, 0, 0, 255))
             if len(value_var)==1:
@@ -106,13 +107,13 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
 
         pages.append(out.convert("RGB"))
         frameNum+=1
-        
+
     name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(0,directory_output+'timescan/','CNN_'+modeltoplot)
     print('CNN fit results. Scan file ',name_file)
     # writes stuff on the CNN png; scan
     for f in os.listdir(directory_output+'timescan/'):
         if f.lower().endswith(".png") and "raw_spectrum_CNN_"+str(modeltoplot) in f and "ext" not in f:
-            num = re.findall(r"\d+", directory_output+'timescan'+ f)[-1]
+            num = re.findall(r"\d+", directory_output+'timescan/'+ f)[-1]
             img = Image.open(directory_output+'timescan/'+ f)
             txt = Image.new("RGBA", img.size)
             font = ImageFont.truetype("DejaVuSans.ttf", 10)
@@ -131,9 +132,34 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
             out = Image.alpha_composite(img, txt)
             pages.append(out.convert("RGB"))
 
+    for t in range(len(externalTrigger_start)):
+        name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(t,directory_output,'CNN_'+modeltoplot+'_ext')
+        print('CNN fit results. External fit ',name_file)
+        # writes stuff on the CNN png; external
+        for f in os.listdir(directory_output):
+            if f.lower().endswith(".png") and "raw_spectrum_CNN_"+str(modeltoplot) in f and "ext_"+str(t) in f:
+                num = re.findall(r"\d+", directory_output+ f)[-1]
+                img = Image.open(directory_output+ f)
+                txt = Image.new("RGBA", img.size)
+                font = ImageFont.truetype("DejaVuSans.ttf", 10)
+                
+                font3 = ImageFont.truetype("DejaVuSans.ttf", 20)
+                draw = ImageDraw.Draw(txt)
+                draw.text((0, 0),'CNN trigger external' ,font=font3,fill=(255, 0, 0, 255))
+                draw.text((500, 70),str(modeltoplot) ,font=font3,fill=(255, 0, 0, 255))
+                draw.text((500, 100),'External trigger number '+str(num),font=font,fill=(0, 0, 0, 255))
+                draw.text((100, 110),'External start='+str(externalTrigger_start[t])+' s',font=font2,fill=(255, 0, 0, 255))
+                draw.text((100, 130),'External stop='+str(externalTrigger_stop[t])+' s',font=font2,fill=(255, 0, 0, 255))
 
+                for uu in range(len(value_varCNN)):
+                    draw.text((90, 150+uu*20),str(name_varCNN[uu].decode("utf-8")[-15:]) + ' = ' ,font=font2,fill=(0, 0, 0, 255))
+                    draw.text((200, 150+uu*20),str(math.trunc(value_varCNN[uu]*1000)/1000) + ' (' + str(math.trunc(errneg_varCNN[uu]*10000)/10000) + ',' + str(math.trunc(errpos_varCNN[uu]*10000)/10000) + ')' ,font=font2,fill=(0, 0, 0, 255))
+                    draw.text((320, 150+uu*20),str(unit_varCNN[uu].decode("utf-8")) ,font=font2,fill=(0, 0, 0, 255))
 
-            
+                out = Image.alpha_composite(img, txt)
+                pages.append(out.convert("RGB"))
+
+     
     pages[0].save(
         directory_output+'raw_spectrum_'+modeltoplot+'_sequence.pdf',
         save_all=True,
