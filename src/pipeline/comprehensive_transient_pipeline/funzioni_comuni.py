@@ -306,7 +306,7 @@ def read_spectral_fit_info(filetoprint,dir_plots,modeltoplot):
 
     with h5py.File(nameFiles_fit_sorted[int(filetoprint)], "r") as f:
         data = f['AnalysisResults_0']    # leggi un dataset come array NumPy
-        return data['NAME'][:],data['VALUE'][:],data['NEGATIVE_ERROR'][:],data['POSITIVE_ERROR'][:],data['UNIT'][:]
+        return data['NAME'][:],data['VALUE'][:],data['NEGATIVE_ERROR'][:],data['POSITIVE_ERROR'][:],data['UNIT'][:],nameFiles_fit_sorted[int(filetoprint)]
 
 def read_file_histo_second(inputfilename,resolutionImage_tmp,binNumTime_tmp,numEvt):
     import torch

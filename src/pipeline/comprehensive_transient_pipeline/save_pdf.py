@@ -171,7 +171,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     out_anomaly4=out_anomaly4.resize(imgsize)
     pages.append(out_anomaly4.convert("RGB"))
 
-    img_anomaly5 = Image.open(directory_output+'CNNSignal.png')
+    img_anomaly5 = Image.open(directory_output+'timescan/'+'CNNSignal.png')
     txt_anomaly5 = Image.new("RGBA", img_anomaly5.size)
     out_anomaly5 = Image.alpha_composite(img_anomaly5, txt_anomaly5)
     draw_anomaly5 = ImageDraw.Draw(txt_anomaly5)

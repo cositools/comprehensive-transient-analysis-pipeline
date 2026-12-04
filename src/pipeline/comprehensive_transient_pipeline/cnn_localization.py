@@ -170,9 +170,9 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         zorder=4
     )
     
-    plt.savefig(directory_output+'CNNSignal.png')
+    plt.savefig(directory_output+'timescan/'+'CNNSignal.png')
 
-    file_CNN_save = open(directory_output+out_file,'w')
+    file_CNN_save = open(directory_output+'timescan/'+out_file,'w')
     print('l= ',coordin_new.l.value*u.deg,' b= ',coordin_new.b.value*u.deg,file=file_CNN_save)
     print('tmax= ',int(t_scan_start_source)+int(diffstart),' max= ', float(lightCurveMax),file=file_CNN_save)
     file_CNN_save.close()

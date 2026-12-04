@@ -39,7 +39,7 @@ def create_output_files_transient(cosipy_yaml_input,lib_dir,time_tot_start,time_
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     ## Anomaly detection trigger
     AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
-    CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn.txt')
+    CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
    
     nameFiles_TS = []
     trigger_TS = []
@@ -47,7 +47,7 @@ def create_output_files_transient(cosipy_yaml_input,lib_dir,time_tot_start,time_
     trigger_b = []
 
     for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".txt"):
+        if f.lower().endswith(".txt") and 'tsdetect' in f:
             fileName=directory_output+'timescan/'+ f
             nameFiles_TS.append(fileName)
             print(f)
@@ -88,7 +88,7 @@ def create_output_files_transient(cosipy_yaml_input,lib_dir,time_tot_start,time_
 
     # Anomaly detection + CNN output
     if AD_maximumloss>float(threshold_loss):
-        select_data_transient(cosipy_yaml_input,lib_dir,AD_tstart,AD_tstop,'/home/gamma/workspace/data/',0,1,id_transient,time_tot_start,time_tot_stop)
+        select_data_transient(cosipy_yaml_input,lib_dir,AD_tstart,AD_tstop,'/home/gamma/workspace/data/',1,1,id_transient,time_tot_start,time_tot_stop)
         id_transient+=1
         
 def prepare_alert_external(cosipy_yaml_input,lib_dir):
@@ -122,7 +122,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     trigger_b = []
 
     for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".txt"):
+        if f.lower().endswith(".txt") and 'tsdetect' in f:
             fileName=directory_output+'timescan/'+ f
             nameFiles_TS.append(fileName)
             print(f)
@@ -134,7 +134,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     
     ## Anomaly detection trigger
     AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
-    CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn.txt')
+    CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
    
     triggertype="NONE"
     first_time=1e20
