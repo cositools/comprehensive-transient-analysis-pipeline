@@ -110,10 +110,10 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
     name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(0,directory_output+'timescan/','CNN_'+modeltoplot)
     print('CNN fit results. Scan file ',name_file)
     # writes stuff on the CNN png; scan
-    for f in os.listdir(directory_output):
+    for f in os.listdir(directory_output+'timescan/'):
         if f.lower().endswith(".png") and "raw_spectrum_CNN_"+str(modeltoplot) in f and "ext" not in f:
-            num = re.findall(r"\d+", directory_output+ f)[-1]
-            img = Image.open(directory_output+ f)
+            num = re.findall(r"\d+", directory_output+'timescan'+ f)[-1]
+            img = Image.open(directory_output+'timescan/'+ f)
             txt = Image.new("RGBA", img.size)
             font = ImageFont.truetype("DejaVuSans.ttf", 10)
 
