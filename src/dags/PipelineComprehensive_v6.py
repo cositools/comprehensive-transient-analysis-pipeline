@@ -292,9 +292,9 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import build_pdf_file
+        from save_pdf import build_pdf_file
         build_pdf_file(config_path,lib_dir)
-
+    
     build_pdf_task = ExternalPythonOperator(
         task_id="Build_pdf",
         python=EXTERNAL_PYTHON_COSIPY,
@@ -315,7 +315,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import build_spectral_fit
+        from save_spectralfit import build_spectral_fit
         build_spectral_fit(config_path,lib_dir,model_merge)
 
     merge_spectral_fit_multiple = []
@@ -579,7 +579,7 @@ def build_custom(dag):
     join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>save_fits>>build_alert_task>>post_process
     
     ################################
-
+    
 
 with COSIDAG(
     dag_id="Comprehensive_GeD_v6",
