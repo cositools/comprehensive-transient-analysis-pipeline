@@ -25,7 +25,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_file_histo_second,read_cosi_AD_detect
+    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_cosi_AD_detect
     from models import CNN3D
     from astropy.time import Time
     from histpy import Histogram
@@ -73,13 +73,12 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(directory_output+out_file_AD)
     diffstart=(t_loss_max-t_scan_start_source)/binning_time
     
-    FileName=directory_output+"FileOut_test_3DCNN_"
     numberEventstest=1
     t0_test=0
     
     data_full     = Histogram.open(str(input_file_name))
     binNumTime = int(data_full.project('Time').nbins)
-    imagePlotX_Z_t_test = read_file_histo(data_full,t0_test,t0_test+binNumTime,resolutionImage,binNumTime,FileName,numberEventstest,binning_time,2)
+    imagePlotX_Z_t_test = read_file_histo(data_full,t0_test,t0_test+binNumTime,resolutionImage,binNumTime,numberEventstest,binning_time,2)
     start_tmp=int(diffstart)-int(stepinterval)
     if start_tmp<0: start_tmp=0
     stop_tmp=int(diffstart)+int(stepinterval)
@@ -189,7 +188,7 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_file_histo_second,read_cosi_AD_detect,read_trigger_content_multiple_yaml
+    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_cosi_AD_detect,read_trigger_content_multiple_yaml
     from models import CNN3D
     from astropy.time import Time
     from histpy import Histogram
@@ -239,7 +238,6 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     state = torch.load(lib_dir+model_file)
     model.load_state_dict(state)
 
-    FileName=directory_output+"FileOut_test_3DCNN_"
     numberEventstest=1
     t0_test=0
 
@@ -266,7 +264,7 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         binNumTime_new=bin_stop-bin_start
 
         print('bin_start,bin_stop= ',bin_start,bin_stop)
-        imagePlotX_Z_t_test = read_file_histo(data_full,bin_start,bin_stop,resolutionImage,binNumTime_new,FileName,numberEventstest,binning_time,2)
+        imagePlotX_Z_t_test = read_file_histo(data_full,bin_start,bin_stop,resolutionImage,binNumTime_new,numberEventstest,binning_time,2)
         print('imagePlotX_Z_t_test ',imagePlotX_Z_t_test.size(4))
 
         lightCurveMax=0

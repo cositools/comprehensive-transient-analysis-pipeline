@@ -25,7 +25,7 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_file_histo,read_anomaly_detection_config
+    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config
     from models import Autoencoder
     from astropy.time import Time
     from histpy import Histogram
@@ -64,7 +64,6 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
     threshold_loss = full_config2["loss_threshold"]
     out_file = full_config2["file_out"]
     
-    FileName=directory_output+"FileOut_test_back_full_backgr"
     numberEventstest=1
     t0_test=0
     
@@ -72,7 +71,7 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
     binNumTime = int(data_full.project('Time').nbins)
 
     print('READFILE')
-    imagePlotX_Z_t_test = read_file_histo(data_full,t0_test,t0_test+binNumTime,resolutionImage,binNumTime,FileName,numberEventstest,binning_time,1)
+    imagePlotX_Z_t_test = read_file_histo(data_full,t0_test,t0_test+binNumTime,resolutionImage,binNumTime,numberEventstest,binning_time,1)
     print('READFILE DONE')
 
     model = Autoencoder()
@@ -211,7 +210,6 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
 
     criterion = nn.CrossEntropyLoss()
     
-    FileName=directory_output+"FileOut_test_back_full_backgr"
     numberEventstest=1
     t0_test=0
     data_full     = Histogram.open(str(input_file_name))
@@ -252,7 +250,7 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
 
         print('BinStart-Stop ############### ',n_t,bin_start,bin_stop)
         print('READFILE')
-        imagePlotX_Z_t_test = read_file_histo(data_full,bin_start,bin_stop,resolutionImage,binNumTime_new,FileName,numberEventstest,binning_time,1)
+        imagePlotX_Z_t_test = read_file_histo(data_full,bin_start,bin_stop,resolutionImage,binNumTime_new,numberEventstest,binning_time,1)
         print('READFILE DONE')
     
         print(binNumTime_new,' time bins;  imagePlotX_Z_t_test= ',imagePlotX_Z_t_test.size(4))

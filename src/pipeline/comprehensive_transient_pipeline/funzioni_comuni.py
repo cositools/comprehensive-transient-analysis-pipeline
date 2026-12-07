@@ -211,7 +211,7 @@ def format_override_val(fitmodel,measured_l,measured_b,error_coo):
 
     return var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,modelname
 
-def read_file_histo(data_full,startPoint,endPoint,resolutionImage_tmp,binNumTime_tmp,output_name,numEvt,binTime_in,mult_CNN):
+def read_file_histo(data_full,startPoint,endPoint,resolutionImage_tmp,binNumTime_tmp,numEvt,binTime_in,mult_CNN):
     import cosipy
     import torch
     from histpy import Histogram
@@ -278,28 +278,6 @@ def read_spectral_fit_info(filetoprint,dir_plots,modeltoplot):
     with h5py.File(nameFiles_fit_sorted[int(filetoprint)], "r") as f:
         data = f['AnalysisResults_0']    # leggi un dataset come array NumPy
         return data['NAME'][:],data['VALUE'][:],data['NEGATIVE_ERROR'][:],data['POSITIVE_ERROR'][:],data['UNIT'][:],nameFiles_fit_sorted[int(filetoprint)]
-
-def read_file_histo_second(inputfilename,resolutionImage_tmp,binNumTime_tmp,numEvt):
-    import torch
-    from histpy import Histogram
-    import healpy as hp
-    import numpy as np
-
-    imagePlotX_Z_t_tmp = torch.zeros(numEvt,resolutionImage_tmp,2*resolutionImage_tmp,resolutionImage_tmp,int(binNumTime_tmp))
-    fileInput = open(inputfilename)
-    content = fileInput.read().splitlines()
-    for line in content:
-        line2=line.split()
-        numEvent=int(line2[0])
-        binPsi = int(line2[1])
-        binChi = int(line2[2])
-        binPhi = int(line2[3])
-        binTime = int(line2[4])
-        value_save = float(line2[5])
-        if value_save>0 and numEvent<numEvt: # and binTime>=maxevents[numEvent]-10 and binTime<maxevents[numEvent]+10:
-            imagePlotX_Z_t_tmp[numEvent][binPsi][binChi][binPhi][binTime] += value_save
-    return imagePlotX_Z_t_tmp
-
 
 def read_trigger_content_multiple_yaml(lib_dir,filelistname):
     import sys
