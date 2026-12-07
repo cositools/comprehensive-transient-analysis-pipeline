@@ -211,80 +211,51 @@ def format_override_val(fitmodel,measured_l,measured_b,error_coo):
 
     return var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,modelname
 
-
-def read_file_histo(data_full,startPoint,endPoint,resolutionImage_tmp,binNumTime_tmp,output_name,eventDuration,numEvt,binTime_in):
+def read_file_histo(data_full,startPoint,endPoint,resolutionImage_tmp,binNumTime_tmp,output_name,numEvt,binTime_in,mult_CNN):
     import cosipy
     import torch
     from histpy import Histogram
     import healpy as hp
     import numpy as np
-    imagePlotX_Z_t_tmp = torch.zeros(numEvt,resolutionImage_tmp,resolutionImage_tmp,resolutionImage_tmp,int(binNumTime_tmp))
     
-    values = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project("PsiChi","Phi","Time").contents
-    histoPhi = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project('Phi')
-    histoTime = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project('Time')
-    
-    f_out = open(output_name,"w")
-    referenceBin=0
-    for iii in range(histoTime.nbins):
-        if iii%eventDuration==0:
-            referenceBin=iii
-        binTime = int(int(histoTime.axes['Time'].centers[iii].value - histoTime.axes['Time'].centers[referenceBin].value) / int(binTime_in))
+    imagePlotX_Z_t_tmp = torch.zeros(numEvt,resolutionImage_tmp,mult_CNN * resolutionImage_tmp,resolutionImage_tmp,int(binNumTime_tmp))
+    imagePlotX_Z_t_tmp_test2 = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project("PsiChi","Phi","Time").contents
+    imagePlotX_Z_t_tmp_test3=torch.from_numpy(imagePlotX_Z_t_tmp_test2.todense()).unsqueeze(0)
+    print('imagePlotX_Z_t_tmp_test3 ',imagePlotX_Z_t_tmp_test3.size())
 
-        for i in range(data_full.project('PsiChi').nbins):
-            Psi = hp.pix2ang(8, i)[0]
-            Chi = hp.pix2ang(8, i)[1]
-            binPsi = int(np.rad2deg(Psi) / 180. * resolutionImage_tmp)
-            binChi = int(np.rad2deg(Chi) / 360. * resolutionImage_tmp)
-
-            for ii in range(histoPhi.nbins):
-                binPhi = int(histoPhi.axes['Phi'].centers[ii].value / 180. * resolutionImage_tmp)
-                if values[i][ii][iii]>0:
-                    imagePlotX_Z_t_tmp[int(iii/eventDuration)][binPsi][binChi][binPhi][binTime] += values[i][ii][iii]
-                    print(int(iii/eventDuration),binPsi,binChi,binPhi,binTime,values[i][ii][iii],file=f_out)
-        if iii%10==0:
-            print(float(iii)/float(histoTime.nbins)*100,' % of data processed ')
-    f_out.close()
+    coord1,n_psichi,n_phi,n_t = imagePlotX_Z_t_tmp_test3.shape
+    NSIDE = hp.npix2nside(n_psichi)
     
+    pixels = np.arange(n_psichi)
+    Psi, Chi = hp.pix2ang(NSIDE, pixels)
+    phi_num = np.arange(n_phi)
+    
+    binPsi = np.clip((np.rad2deg(Psi) / 180.0 * resolutionImage_tmp).astype(np.int64),0,resolutionImage_tmp-1)
+    binChi = np.clip((np.rad2deg(Chi) / 360.0 * mult_CNN * resolutionImage_tmp).astype(np.int64),0, mult_CNN * resolutionImage_tmp-1)
+    binPhi = np.clip((phi_num / n_phi * resolutionImage_tmp).astype(np.int64),0,resolutionImage_tmp-1)
+    
+    flat_idx_np = binPsi * resolutionImage_tmp * mult_CNN + binChi
+    flat_idx = torch.from_numpy(flat_idx_np).to(device=imagePlotX_Z_t_tmp_test3.device, dtype=torch.long)
+    
+    test4_flat = torch.zeros(
+        (coord1, resolutionImage_tmp * resolutionImage_tmp * mult_CNN,n_phi, n_t),
+        dtype=imagePlotX_Z_t_tmp_test3.dtype,
+        device=imagePlotX_Z_t_tmp_test3.device
+    )
+
+    test4_flat.index_add_(dim=1, index=flat_idx, source=imagePlotX_Z_t_tmp_test3)
+    test5=test4_flat.view(coord1, resolutionImage_tmp, mult_CNN * resolutionImage_tmp, n_phi, n_t)
+
+    flat_idx2 = torch.from_numpy(binPhi).to(test5.device, dtype=torch.long)
+    test5_flat = torch.zeros(
+        (coord1,resolutionImage_tmp, mult_CNN*resolutionImage_tmp , resolutionImage_tmp, n_t),
+        dtype=test5.dtype,
+        device=test5.device
+    )
+    test5_flat.index_add_(dim=3, index=flat_idx2, source=test5)
+
+    imagePlotX_Z_t_tmp=test5_flat.view(coord1, resolutionImage_tmp,  mult_CNN * resolutionImage_tmp,resolutionImage_tmp, n_t).to(torch.float32)
     return imagePlotX_Z_t_tmp
-    
-def read_file_histo2(data_full,startPoint,endPoint,resolutionImage_tmp,binNumTime_tmp,output_name,eventDuration,numEvt,binTime_in):
-    import cosipy
-    import torch
-    from histpy import Histogram
-    import healpy as hp
-    import numpy as np
-
-    imagePlotX_Z_t_tmp = torch.zeros(numEvt,resolutionImage_tmp,2*resolutionImage_tmp,resolutionImage_tmp,int(binNumTime_tmp))
-    
-    values = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project("PsiChi","Phi","Time").contents
-    histoPhi = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project('Phi')
-    histoTime = data_full.slice[{ "Time": slice(startPoint,endPoint) }].project('Time')
-    
-    f_out = open(output_name,"w")
-    referenceBin=0
-    for iii in range(histoTime.nbins):
-        if iii%eventDuration==0:
-            referenceBin=iii
-        binTime = int(int(histoTime.axes['Time'].centers[iii].value - histoTime.axes['Time'].centers[referenceBin].value) / int(binTime_in))
-
-        for i in range(data_full.project('PsiChi').nbins):
-            Psi = hp.pix2ang(8, i)[0]
-            Chi = hp.pix2ang(8, i)[1]
-            binPsi = int(np.rad2deg(Psi) / 180. * resolutionImage_tmp)
-            binChi = int(np.rad2deg(Chi) / 360. * 2 * resolutionImage_tmp)
-
-            for ii in range(histoPhi.nbins):
-                binPhi = int(histoPhi.axes['Phi'].centers[ii].value / 180. * resolutionImage_tmp)
-                if values[i][ii][iii]>0:
-                    imagePlotX_Z_t_tmp[int(iii/eventDuration)][binPsi][binChi][binPhi][binTime] += values[i][ii][iii]
-                    print(int(iii/eventDuration),binPsi,binChi,binPhi,binTime,values[i][ii][iii],file=f_out)
-        if iii%10==0:
-            print(float(iii)/float(histoTime.nbins)*100,' % of data processed ')
-    f_out.close()
-    
-    return imagePlotX_Z_t_tmp
-
 
 def read_spectral_fit_info(filetoprint,dir_plots,modeltoplot):
     from histpy import Histogram
