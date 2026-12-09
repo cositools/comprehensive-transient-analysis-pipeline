@@ -518,7 +518,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import create_output_files_transient_scan_tsmap
+        from create_output_fits import create_output_files_transient_scan_tsmap
         create_output_files_transient_scan_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
     
     save_fits_scan_tsmap = ExternalPythonOperator(
@@ -541,7 +541,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import create_output_files_transient_ext_tsmap
+        from create_output_fits import create_output_files_transient_ext_tsmap
         create_output_files_transient_ext_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
     
     save_fits_ext_tsmap = ExternalPythonOperator(
@@ -564,7 +564,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import create_output_files_transient_scan_cnn
+        from create_output_fits import create_output_files_transient_scan_cnn
         create_output_files_transient_scan_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
     
     save_fits_scan_cnn = ExternalPythonOperator(
@@ -587,7 +587,7 @@ def build_custom(dag):
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import create_output_files_transient_ext_cnn
+        from create_output_fits import create_output_files_transient_ext_cnn
         create_output_files_transient_ext_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
     
     save_fits_ext_cnn = ExternalPythonOperator(
