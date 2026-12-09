@@ -118,7 +118,6 @@ def build_custom(dag):
             "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
             "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
             "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-
         },
         dag=dag,
     )
@@ -511,21 +510,21 @@ def build_custom(dag):
         },
         dag=dag,
     )
-    
+
     #  save transient fits files
-    def transient_fits_save(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
+    def transient_fits_save_scan_tsmap(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
         import sys
         import yaml
         sys.path.append(lib_dir)
 
-        from pipeline_functions import create_output_files_transient
-        create_output_files_transient(config_path,lib_dir,time_tot_start,time_tot_stop)
+        from pipeline_functions import create_output_files_transient_scan_tsmap
+        create_output_files_transient_scan_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
     
-    save_fits = ExternalPythonOperator(
-        task_id="save_transient_fits",
+    save_fits_scan_tsmap = ExternalPythonOperator(
+        task_id="save_transient_fits_scan_tsmap",
         python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_fits_save,
+        python_callable=transient_fits_save_scan_tsmap,
         op_kwargs={
             "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
             "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
@@ -535,6 +534,76 @@ def build_custom(dag):
         dag=dag,
     )
     
+    #  save transient fits files
+    def transient_fits_save_ext_tsmap(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import create_output_files_transient_ext_tsmap
+        create_output_files_transient_ext_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
+    
+    save_fits_ext_tsmap = ExternalPythonOperator(
+        task_id="save_transient_fits_ext_tsmap",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=transient_fits_save_ext_tsmap,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+        },
+        dag=dag,
+    )
+
+    #  save transient fits files
+    def transient_fits_save_scan_cnn(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import create_output_files_transient_scan_cnn
+        create_output_files_transient_scan_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
+    
+    save_fits_scan_cnn = ExternalPythonOperator(
+        task_id="save_transient_fits_scan_cnn",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=transient_fits_save_scan_cnn,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+        },
+        dag=dag,
+    )
+
+    #  save transient fits files
+    def transient_fits_save_ext_cnn(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import create_output_files_transient_ext_cnn
+        create_output_files_transient_ext_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
+    
+    save_fits_ext_cnn = ExternalPythonOperator(
+        task_id="save_transient_fits_ext_cnn",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=transient_fits_save_ext_cnn,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+        },
+        dag=dag,
+    )
+    
+
     #  post process
     def post_process_funct(config_path: str, lib_dir: str,monit_dir: str):
         import os
@@ -570,16 +639,16 @@ def build_custom(dag):
     define_config>>cleanup_task>>[ged_data_binning,ged_data_binning_bk]>>join
     join>>[ged_ts_map_scan,transient_id_anomaly_task,check_external_funct]
     
-    ged_ts_map_scan>>fittask_scan>>join2
-    transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>join2
+    ged_ts_map_scan>>fittask_scan>>save_fits_scan_tsmap>>join2
+    transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>save_fits_scan_cnn>>join2
     check_external_funct>>join3
     join3>>[ged_ts_map_external,transient_id_anomaly_task_ext]
-    ged_ts_map_external>>fittask_externaltrigger>>join2
-    transient_id_anomaly_task_ext>>localization_cnn_task_ext>>fittask_CNN2>>join2
-    join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>save_fits>>build_alert_task>>post_process
+    ged_ts_map_external>>fittask_externaltrigger>>save_fits_ext_tsmap>>join2
+    transient_id_anomaly_task_ext>>localization_cnn_task_ext>>fittask_CNN2>>save_fits_ext_cnn>>join2
+    join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>build_alert_task>>post_process
     
     ################################
-    
+
 
 with COSIDAG(
     dag_id="Comprehensive_GeD_v6",

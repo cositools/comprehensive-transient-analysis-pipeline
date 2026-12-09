@@ -330,7 +330,7 @@ def check_start_stop_time(lib_dir,configfilename,datadir):
     hdul.close()
     return time_start_new,time_stop_new
 
-def select_data_transient(configfilename,lib_dir,t1,t2,datadir,scan_var,cnn_use,id_transient,time_tot_start,time_tot_stop):
+def select_data_transient(configfilename,lib_dir,t1,t2,datadir,scan_var,cnn_use,time_tot_start,time_tot_stop):
     import sys
     sys.path.append(lib_dir)
     import torch
@@ -355,21 +355,18 @@ def select_data_transient(configfilename,lib_dir,t1,t2,datadir,scan_var,cnn_use,
     day =full_config["general_pipeline_config"]["day"]
     day_fraction =full_config["general_pipeline_config"]["day_fraction"]
 
-    out_tmp = outdir
-    outdir_tmp=outdir_trigg
+    out_tmp=outdir_trigg
     external_trigg="t"
-    if scan_var==1:
-        out_tmp=outdir+'timescan/'
-        external_trigg="u"
-        outdir_tmp=outdir
-        
     CNN_var="_"
     method="t"
+
+    if scan_var==1:
+        out_tmp=outdir
+        external_trigg="u"
+        
     if cnn_use==1:
        CNN_var+="CNN_"
-       external_trigg="u"
        method="c"
-       outdir_tmp=outdir
        
     yaml_path        = out_tmp+'file_select_transient_'+str(time_start_new)+'.yaml'
     diff_time = int(time_start_new)-int(round(float(time_tot_start))) # time difference from start of file
@@ -377,7 +374,7 @@ def select_data_transient(configfilename,lib_dir,t1,t2,datadir,scan_var,cnn_use,
     print('DIFFTIME################################### ',diff_time)
     
     fullstring= f"{int(diff_time):04d}"
-    output_file_fits = outdir_tmp+'cs'+str(year)[2:]+str(month)+str(day)+"_"+str(fullstring)+external_trigg+method+"_gct_l2"
+    output_file_fits = out_tmp+'cs'+str(year)[2:]+str(month)+str(day)+"_"+str(fullstring)+external_trigg+method+"_gct_l2"
     
     write_yaml(datadir+unbinned_file,datadir+ori_file,datadir+resp_path[0], dt,float(time_start_new),float(time_stop_new),yaml_path)
     
