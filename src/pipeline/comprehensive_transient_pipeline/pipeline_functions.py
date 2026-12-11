@@ -180,7 +180,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
             timestart=t_scan_start_source + (time_frame*t_scan_delta)
             timestop= timestart + t_scan_delta
             if maxumumTS_tmp>float(threshold_TS):
-                produce_alert_json(directory_output+'XXXXXXX_scan_TS_'+str(int(timestart))+'.json',timestart,input_method,measured_l_tmp,measured_b_tmp)
+                produce_alert_json(directory_output+'gcn.notices.cosi.scan_TS_'+str(int(timestart))+'.json',timestart,input_method,measured_l_tmp,measured_b_tmp)
             time_frame+=1.
     
     if input_method=="scan_cnn":
@@ -188,10 +188,8 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
         AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
         CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
         if AD_maximumloss>threshold_loss:
-            produce_alert_json(directory_output+'XXXXXXX_scan_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
+            produce_alert_json(directory_output+'gcn.notices.cosi.scan_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
 
-        
-    
     if input_method=="ext_cnn" or input_method=="ext_ts":
         numext=0
         externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
@@ -202,13 +200,13 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
             if input_method=="ext_ts":
                 measured_l,measured_b,error_coo,maxumumTS=read_cosi_ts_detect(directory_output+'cosi-tsdetect_'+time_start+'.txt')
                 if maxumumTS>float(threshold_TS):
-                    produce_alert_json(directory_output+'XXXXXXX_ext_ts_'+str(int(time_start))+'.json',time_start,input_method,measured_l,measured_b)
+                    produce_alert_json(directory_output+'gcn.notices.cosi.ext_ts_'+str(int(time_start))+'.json',time_start,input_method,measured_l,measured_b)
                 
             elif input_method=="ext_cnn":
                 AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly_ext_'+str(numext)+'.txt')
                 CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn_ext_'+str(numext)+'.txt')
                 if AD_maximumloss>threshold_loss:
-                    produce_alert_json(directory_output+'XXXXXXX_ext_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
+                    produce_alert_json(directory_output+'gcn.notices.cosi.ext_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
                 
             numext+=1
 def cleanup_and_format(cosipy_yaml_input,lib_dir):

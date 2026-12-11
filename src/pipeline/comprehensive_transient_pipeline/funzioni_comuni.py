@@ -581,32 +581,37 @@ def extract_date_strings(dir_mon):
     last_dir3 = dirs_recent3[0] if dirs_recent3 else None
     day_fraction_last=str(last_dir3)[-4:-1]
     print("LAST DIR3 ",last_dir3,day_fraction_last)
-    #######################
     return year_last,year_last_short,month_last,day_last,day_fraction_last
-
-
 
 def produce_alert_json(outname,time,triggertype,lat,long):
     import json
-
+    from jsonschema import validate, ValidationError
+    from GCNformats import json_groundsearch,json_alertupdate
     dt,ra,dec=convert_gal_to_eq(time,lat,long)
-    data = {
-        "$schema": "https://gcn.nasa.gov/schema/XXXXXXXXXXXXXXXXX.json",
-        "mission": "COSI",
-        "instrument": "GCT",
-        "pipeline": "Comprehensive pipeline",
-        "messenger": "EM",
-        "alert_datetime": str(dt),
-        "alert_type": triggertype,
-        "event_name": "GRBXYZ",
-        "trigger_time": str(dt),
-        "ra": ra,
-        "dec": dec,
-        "ra_dec_error": 0.0,
-        "algorithm": triggertype,
-        "trigger_date": str(dt),
-    }
-    
+    data=None
+    if triggertype=="scan_cnn" or triggertype=="scan_ts":
+        data = json_groundsearch(dt,
+                                 "archival",
+                                 "GCT",
+                                 "SuperGRB",
+                                 "0001a",
+                                 "GRB short",
+                                 1,
+                                 ra,
+                                 dec,
+                                 )
+    if triggertype=="ext_cnn" or triggertype=="ext_ts":
+        data = json_alertupdate(dt,
+                                "current",
+                                "update",
+                                "GCT",
+                                "SuperGRB",
+                                "0001a",
+                                "GRB short",
+                                1,
+                                ra,
+                                dec,
+                                )
     with open(outname, "w") as f:
         json.dump(data, f, indent=2)
 
