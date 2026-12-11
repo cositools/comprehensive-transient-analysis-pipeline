@@ -49,7 +49,7 @@ How to test this first version:
 
 	-DC3_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.ori
 
-	(I don't upload these three files since they belong to the DC files. In case, for whatever reason,  you need to test with my files just ask...)
+	(I don't upload these three files since they belong to the DC files. Download them from Wasabi with a script like docs/tutorials/apps/get_tutorial_data.py from cosipy)
 
 	under
 	../cosiflow/data/obs/YYYY_MM/YYMMDD/auxil/
