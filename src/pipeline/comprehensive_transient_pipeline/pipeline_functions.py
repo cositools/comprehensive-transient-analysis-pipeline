@@ -147,28 +147,6 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     ra  = c.icrs.ra.deg
     dec = c.icrs.dec.deg
 
-    
-    data = {
-        "$schema": "https://gcn.nasa.gov/schema/XXXXXXXXXXXXXXXXX.json",
-        "mission": "COSI",
-        "instrument": "GCT",
-        "pipeline": "Comprehensive pipeline",
-        "messenger": "EM",
-        "alert_datetime": str(dt),
-        "alert_type": triggertype,
-        "event_name": "GRBXYZ",
-        "trigger_time": str(dt),
-        "ra": ra,
-        "dec": dec,
-        "ra_dec_error": 0.0,
-        "algorithm": "TSMap",
-        "trigger_date": str(dt),
-    }
-            
-    with open(directory_output+"XXXXXXX.json", "w") as f:
-        json.dump(data, f, indent=2)
-
-
     ####################################################################
     # save txt  ########################################################
     ####################################################################
@@ -184,7 +162,82 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
         print('GAL_COORDS: '+str(first_latitude)+' '+str(first_longitude),file=f)
         print('TRIGGER_DATE: '+str(dt),file=f)
 
+########################################
+def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
+    import sys
+    import os
+    import re
+    import json
+    from astropy.time import Time
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
 
+    sys.path.append(lib_dir)
+    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,produce_alert_json
+    from yayc import Configurator
+    full_config = Configurator.open(cosipy_yaml_input)
+    t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
+    t_scan_stop_source=full_config["general_pipeline_config"]["t_scan_stop_source"]
+    t_scan_delta=full_config["general_pipeline_config"]["t_scan_delta"]
+    directory_output =full_config["general_pipeline_config"]["directory_output"]
+    trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
+    threshold_TS=full_config["general_pipeline_config"]["ts_threshold"]
+    anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
+    full_config2 = Configurator.open(anomaly_config)
+    threshold_loss = full_config2["loss_threshold"]
+    
+    nameFiles_TS = []
+    trigger_TS = []
+    trigger_l = []
+    trigger_b = []
+    if input_method=="scan_ts":
+        for f in os.listdir(directory_output+'timescan/'):
+            if f.lower().endswith(".txt") and 'tsdetect' in f:
+                fileName=directory_output+'timescan/'+ f
+                nameFiles_TS.append(fileName)
+                print(f)
+
+        nameFiles_TS_sorted = sorted(
+            nameFiles_TS,
+            key=lambda f: int(re.findall(r'\d+', f)[-1])
+        )
+        time_frame=0
+        for file in nameFiles_TS_sorted:
+            measured_l_tmp,measured_b_tmp,error_coo_tmp,maxumumTS_tmp=read_cosi_ts_detect(file)
+            timestart=t_scan_start_source + (time_frame*t_scan_delta)
+            timestop= timestart + t_scan_delta
+            if maxumumTS_tmp>float(threshold_TS):
+                produce_alert_json(directory_output+'XXXXXXX_scan_TS_'+str(int(timestart))+'.json',timestart,input_method,measured_l_tmp,measured_b_tmp)
+            time_frame+=1.
+    
+    if input_method=="scan_cnn":
+        ## Anomaly detection trigger
+        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
+        CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
+        if AD_maximumloss>threshold_loss:
+            produce_alert_json(directory_output+'XXXXXXX_scan_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
+
+        
+    
+    if input_method=="ext_cnn" or input_method=="ext_ts":
+        numext=0
+        externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
+        for i in range(len(externalTrigger_start)):
+            time_start=str(int(externalTrigger_start[i]))
+            time_stop=str(int(externalTrigger_stop[i]))
+            
+            if input_method=="ext_ts":
+                measured_l,measured_b,error_coo,maxumumTS=read_cosi_ts_detect(directory_output+'cosi-tsdetect_'+time_start+'.txt')
+                if maxumumTS>float(threshold_TS):
+                    produce_alert_json(directory_output+'XXXXXXX_ext_ts_'+str(int(time_start))+'.json',time_start,input_method,measured_l,measured_b)
+                
+            elif input_method=="ext_cnn":
+                AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly_ext_'+str(numext)+'.txt')
+                CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn_ext_'+str(numext)+'.txt')
+                if AD_maximumloss>threshold_loss:
+                    produce_alert_json(directory_output+'XXXXXXX_ext_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
+                
+            numext+=1
 def cleanup_and_format(cosipy_yaml_input,lib_dir):
     # some cleanup and some service directory creation
     

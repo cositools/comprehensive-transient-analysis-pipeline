@@ -25,7 +25,6 @@ def build_custom(dag):
     cosipy_yaml_input_file_first = "/home/gamma/workspace/data/pipeline_Comprehensive_GCT.yaml"
     
     #######################################
-    
     # full-sky light curve
     def light_curve(config_path: str, lib_dir: str):
         import os
@@ -362,6 +361,92 @@ def build_custom(dag):
     )
     #######################################
     
+    #######################################
+    # Build quick alert file scan tsmap
+    def build_alert_quick_scan_ts(config_path: str, lib_dir: str):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import prepare_alert_quick_response
+        prepare_alert_quick_response(config_path,lib_dir,"scan_ts")
+
+    build_alert_quick_task_scan_ts= ExternalPythonOperator(
+        task_id="Build_alert_quick_task_scan_ts",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=build_alert_quick_scan_ts,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+        },
+        dag=dag,
+    )
+    
+    #######################################
+    # Build quick alert file external tsmap
+    def build_alert_quick_ext_ts(config_path: str, lib_dir: str):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import prepare_alert_quick_response
+        prepare_alert_quick_response(config_path,lib_dir,"ext_ts")
+
+    build_alert_quick_task_ext_ts= ExternalPythonOperator(
+        task_id="Build_alert_quick_task_ext_ts",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=build_alert_quick_ext_ts,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+        },
+        dag=dag,
+    )
+    
+    # Build quick alert file scan tsmap
+    def build_alert_quick_scan_cnn(config_path: str, lib_dir: str):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import prepare_alert_quick_response
+        prepare_alert_quick_response(config_path,lib_dir,"scan_cnn")
+
+    build_alert_quick_task_scan_cnn= ExternalPythonOperator(
+        task_id="Build_alert_quick_task_scan_cnn",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=build_alert_quick_scan_cnn,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+        },
+        dag=dag,
+    )
+    
+    # Build quick alert file scan tsmap
+    def build_alert_quick_ext_cnn(config_path: str, lib_dir: str):
+        import os
+        import sys
+        import yaml
+        sys.path.append(lib_dir)
+
+        from pipeline_functions import prepare_alert_quick_response
+        prepare_alert_quick_response(config_path,lib_dir,"ext_cnn")
+
+    build_alert_quick_task_ext_cnn= ExternalPythonOperator(
+        task_id="Build_alert_quick_task_ext_cnn",
+        python=EXTERNAL_PYTHON_COSIPY,
+        python_callable=build_alert_quick_ext_cnn,
+        op_kwargs={
+            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+        },
+        dag=dag,
+    )
+    
     # redefine config for specific data download
     def redefine_config(config_path: str, lib_dir: str,dir_mon: str):
         import os
@@ -625,7 +710,7 @@ def build_custom(dag):
         },
         dag=dag,
     )
-
+    
     #######################################
     
     #######################################
@@ -639,16 +724,15 @@ def build_custom(dag):
     define_config>>cleanup_task>>[ged_data_binning,ged_data_binning_bk]>>join
     join>>[ged_ts_map_scan,transient_id_anomaly_task,check_external_funct]
     
-    ged_ts_map_scan>>fittask_scan>>save_fits_scan_tsmap>>join2
-    transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>save_fits_scan_cnn>>join2
+    ged_ts_map_scan>>fittask_scan>>save_fits_scan_tsmap>>build_alert_quick_task_scan_ts>>join2
+    transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>save_fits_scan_cnn>>build_alert_quick_task_scan_cnn>>join2
     check_external_funct>>join3
     join3>>[ged_ts_map_external,transient_id_anomaly_task_ext]
-    ged_ts_map_external>>fittask_externaltrigger>>save_fits_ext_tsmap>>join2
-    transient_id_anomaly_task_ext>>localization_cnn_task_ext>>fittask_CNN2>>save_fits_ext_cnn>>join2
+    ged_ts_map_external>>fittask_externaltrigger>>save_fits_ext_tsmap>>build_alert_quick_task_ext_ts>>join2
+    transient_id_anomaly_task_ext>>localization_cnn_task_ext>>fittask_CNN2>>save_fits_ext_cnn>>build_alert_quick_task_ext_cnn>>join2
     join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>build_alert_task>>post_process
     
     ################################
-
 
 with COSIDAG(
     dag_id="Comprehensive_GeD_v6",

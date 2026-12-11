@@ -583,4 +583,45 @@ def extract_date_strings(dir_mon):
     print("LAST DIR3 ",last_dir3,day_fraction_last)
     #######################
     return year_last,year_last_short,month_last,day_last,day_fraction_last
+
+
+
+def produce_alert_json(outname,time,triggertype,lat,long):
+    import json
+
+    dt,ra,dec=convert_gal_to_eq(time,lat,long)
+    data = {
+        "$schema": "https://gcn.nasa.gov/schema/XXXXXXXXXXXXXXXXX.json",
+        "mission": "COSI",
+        "instrument": "GCT",
+        "pipeline": "Comprehensive pipeline",
+        "messenger": "EM",
+        "alert_datetime": str(dt),
+        "alert_type": triggertype,
+        "event_name": "GRBXYZ",
+        "trigger_time": str(dt),
+        "ra": ra,
+        "dec": dec,
+        "ra_dec_error": 0.0,
+        "algorithm": triggertype,
+        "trigger_date": str(dt),
+    }
     
+    with open(outname, "w") as f:
+        json.dump(data, f, indent=2)
+
+def convert_gal_to_eq(time,lat,long):
+    from astropy.time import Time
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+
+    t = Time(time, format="unix", scale="utc")
+    dt = t.to_datetime()
+    l =  lat * u.deg
+    b =  long * u.deg
+
+    c = SkyCoord(l=l, b=b, frame="galactic")
+    ra  = c.icrs.ra.deg
+    dec = c.icrs.dec.deg
+    
+    return dt,ra,dec
