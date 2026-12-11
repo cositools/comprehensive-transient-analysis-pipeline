@@ -135,33 +135,6 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
             print('Galactic_lat ',CNN_measured_b,file=f)
             print('MaxLoss ',AD_maximumloss,file=f)
             
-    ####################################################################
-    # save json ########################################################
-    ####################################################################
-    t = Time(first_time, format="unix", scale="utc")
-    dt = t.to_datetime()
-    l =  first_latitude * u.deg
-    b =  first_longitude * u.deg
-
-    c = SkyCoord(l=l, b=b, frame="galactic")
-    ra  = c.icrs.ra.deg
-    dec = c.icrs.dec.deg
-
-    ####################################################################
-    # save txt  ########################################################
-    ####################################################################
-    with open(directory_output+"XXXXXXX.cosi.txt", "w") as f:
-        print('//////////////////////////////////////////////////////////////////////',file=f)
-        print('TITLE: GCN COSI NOTICE ',file=f)
-        print('NOTICE_DATE: '+str(dt),file=f)
-        print('NOTICE_TYPE: '+triggertype,file=f)
-        print('SOURCE_OBJ: XXXXXX.png',file=f)
-        print('REF_NUM: XXXXXX',file=f)
-        print('RA: '+str(ra),file=f)
-        print('DEC: '+str(dec),file=f)
-        print('GAL_COORDS: '+str(first_latitude)+' '+str(first_longitude),file=f)
-        print('TRIGGER_DATE: '+str(dt),file=f)
-
 ########################################
 def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     import sys
