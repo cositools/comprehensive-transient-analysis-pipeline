@@ -24,7 +24,7 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
     import h5py
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_spectral_fit_info,read_trigger_content_multiple_yaml
+    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_spectral_fit_info,read_trigger_content_multiple_yaml,list_and_sort_files
     
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
@@ -38,24 +38,22 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
 
     # read and sort TSMap hdf5 fitting results
-    nameFiles_fit_sorted = read_hdf5_sort(directory_output+'timescan/','TSMap_',str(modeltoplot))
-    nameFiles_fit_external_sorted = read_hdf5_sort(directory_output,'results_TSMap_',str(modeltoplot))
+    nameFiles_fit_sorted = list_and_sort_files(directory_output+'timescan/','TSMap_'+str(modeltoplot),'.h5')
+    nameFiles_fit_external_sorted = list_and_sort_files(directory_output,'results_TSMap_'+str(modeltoplot),'.h5')
     nameFiles_fit_sorted.extend(nameFiles_fit_external_sorted)
 
     pages = []
     timeFiles = []
     # read and sort TSMap pngs
-    pngs_sorted = read_png_sort(directory_output+'timescan/',"raw_spectrum_TSMap_",str(modeltoplot))
-    # read png for external trigger
-    for t in range(len(externalTrigger_start)):
-        time_start=str(int(externalTrigger_start[t]))
-        pngs_sorted.append(directory_output+'raw_spectrum_TSMap_'+modeltoplot+'_'+str(time_start)+'.png')
+    pngs_sorted = list_and_sort_files(directory_output+'timescan/','raw_spectrum_TSMap_'+str(modeltoplot),'.png')
+    pngs_ext_sorted = list_and_sort_files(directory_output,'raw_spectrum_TSMap_'+str(modeltoplot),'.png')
+    pngs_sorted.extend(pngs_ext_sorted)
 
     # sorts file names according on time string
     for name in nameFiles_fit_sorted:
         num = re.findall(r"\d+", name)[-2]
         timeFiles.append(num)
-
+    
     frame_numtot=len(pngs_sorted)
     frame_numtot_external=len(externalTrigger_start)
     num_fitmodels=len(nameFiles_fit_external_sorted)
@@ -111,53 +109,56 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
     name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(0,directory_output+'timescan/','CNN_'+modeltoplot)
     print('CNN fit results. Scan file ',name_file)
     # writes stuff on the CNN png; scan
-    for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".png") and "raw_spectrum_CNN_"+str(modeltoplot) in f and "ext" not in f:
-            num = re.findall(r"\d+", directory_output+'timescan/'+ f)[-1]
-            img = Image.open(directory_output+'timescan/'+ f)
+    pngs_sorted_CNN = list_and_sort_files(directory_output+'timescan/','raw_spectrum_CNN_'+str(modeltoplot),'.png')
+
+    for f in pngs_sorted_CNN:
+        num = re.findall(r"\d+", str(f))[-1]
+        img = Image.open(str(f))
+        txt = Image.new("RGBA", img.size)
+        font = ImageFont.truetype("DejaVuSans.ttf", 10)
+
+        font3 = ImageFont.truetype("DejaVuSans.ttf", 20)
+        draw = ImageDraw.Draw(txt)
+        draw.text((0, 0),'CNN trigger scan' ,font=font3,fill=(255, 0, 0, 255))
+        draw.text((500, 70),str(modeltoplot) ,font=font3,fill=(255, 0, 0, 255))
+        draw.text((500, 100),'Trigger at '+str(num)+' s',font=font,fill=(0, 0, 0, 255))
+            
+        for uu in range(len(value_varCNN)):
+            draw.text((90, 150+uu*20),str(name_varCNN[uu].decode("utf-8")[-15:]) + ' = ' ,font=font2,fill=(0, 0, 0, 255))
+            draw.text((200, 150+uu*20),str(math.trunc(value_varCNN[uu]*1000)/1000) + ' (' + str(math.trunc(errneg_varCNN[uu]*10000)/10000) + ',' + str(math.trunc(errpos_varCNN[uu]*10000)/10000) + ')' ,font=font2,fill=(0, 0, 0, 255))
+            draw.text((320, 150+uu*20),str(unit_varCNN[uu].decode("utf-8")) ,font=font2,fill=(0, 0, 0, 255))
+
+        out = Image.alpha_composite(img, txt)
+        pages.append(out.convert("RGB"))
+
+    for t in range(len(externalTrigger_start)):
+        name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(t,directory_output,'CNN_'+modeltoplot+'_ext')
+        file_name_png='raw_spectrum_CNN_'+str(modeltoplot) +'_ext_'+str(t)+'.png'
+        print('CNN fit results. External fit ',name_file)
+        
+        # writes stuff on the CNN png; external
+        list_file=os.listdir(directory_output)
+        if file_name_png in list_file:            
+            num = re.findall(r"\d+", directory_output+ file_name_png)[-1]
+            img = Image.open(directory_output+ file_name_png)
             txt = Image.new("RGBA", img.size)
             font = ImageFont.truetype("DejaVuSans.ttf", 10)
-
+                
             font3 = ImageFont.truetype("DejaVuSans.ttf", 20)
             draw = ImageDraw.Draw(txt)
-            draw.text((0, 0),'CNN trigger scan' ,font=font3,fill=(255, 0, 0, 255))
+            draw.text((0, 0),'CNN trigger external' ,font=font3,fill=(255, 0, 0, 255))
             draw.text((500, 70),str(modeltoplot) ,font=font3,fill=(255, 0, 0, 255))
-            draw.text((500, 100),'Trigger at '+str(num)+' s',font=font,fill=(0, 0, 0, 255))
-            
+            draw.text((500, 100),'External trigger number '+str(num),font=font,fill=(0, 0, 0, 255))
+            draw.text((100, 110),'External start='+str(externalTrigger_start[t])+' s',font=font2,fill=(255, 0, 0, 255))
+            draw.text((100, 130),'External stop='+str(externalTrigger_stop[t])+' s',font=font2,fill=(255, 0, 0, 255))
+
             for uu in range(len(value_varCNN)):
                 draw.text((90, 150+uu*20),str(name_varCNN[uu].decode("utf-8")[-15:]) + ' = ' ,font=font2,fill=(0, 0, 0, 255))
                 draw.text((200, 150+uu*20),str(math.trunc(value_varCNN[uu]*1000)/1000) + ' (' + str(math.trunc(errneg_varCNN[uu]*10000)/10000) + ',' + str(math.trunc(errpos_varCNN[uu]*10000)/10000) + ')' ,font=font2,fill=(0, 0, 0, 255))
                 draw.text((320, 150+uu*20),str(unit_varCNN[uu].decode("utf-8")) ,font=font2,fill=(0, 0, 0, 255))
 
-            out = Image.alpha_composite(img, txt)
-            pages.append(out.convert("RGB"))
-
-    for t in range(len(externalTrigger_start)):
-        name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(t,directory_output,'CNN_'+modeltoplot+'_ext')
-        print('CNN fit results. External fit ',name_file)
-        # writes stuff on the CNN png; external
-        for f in os.listdir(directory_output):
-            if f.lower().endswith(".png") and "raw_spectrum_CNN_"+str(modeltoplot) in f and "ext_"+str(t) in f:
-                num = re.findall(r"\d+", directory_output+ f)[-1]
-                img = Image.open(directory_output+ f)
-                txt = Image.new("RGBA", img.size)
-                font = ImageFont.truetype("DejaVuSans.ttf", 10)
-                
-                font3 = ImageFont.truetype("DejaVuSans.ttf", 20)
-                draw = ImageDraw.Draw(txt)
-                draw.text((0, 0),'CNN trigger external' ,font=font3,fill=(255, 0, 0, 255))
-                draw.text((500, 70),str(modeltoplot) ,font=font3,fill=(255, 0, 0, 255))
-                draw.text((500, 100),'External trigger number '+str(num),font=font,fill=(0, 0, 0, 255))
-                draw.text((100, 110),'External start='+str(externalTrigger_start[t])+' s',font=font2,fill=(255, 0, 0, 255))
-                draw.text((100, 130),'External stop='+str(externalTrigger_stop[t])+' s',font=font2,fill=(255, 0, 0, 255))
-
-                for uu in range(len(value_varCNN)):
-                    draw.text((90, 150+uu*20),str(name_varCNN[uu].decode("utf-8")[-15:]) + ' = ' ,font=font2,fill=(0, 0, 0, 255))
-                    draw.text((200, 150+uu*20),str(math.trunc(value_varCNN[uu]*1000)/1000) + ' (' + str(math.trunc(errneg_varCNN[uu]*10000)/10000) + ',' + str(math.trunc(errpos_varCNN[uu]*10000)/10000) + ')' ,font=font2,fill=(0, 0, 0, 255))
-                    draw.text((320, 150+uu*20),str(unit_varCNN[uu].decode("utf-8")) ,font=font2,fill=(0, 0, 0, 255))
-
-                out = Image.alpha_composite(img, txt)
-                pages.append(out.convert("RGB"))
+        out = Image.alpha_composite(img, txt)
+        pages.append(out.convert("RGB"))
 
      
     pages[0].save(
@@ -167,35 +168,3 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
         format="PDF",
         append_images=pages[1:])
 
-
-def read_hdf5_sort(directory_output,base_string,modeltoplot):
-    # read and sort hdf5
-    import re
-    nameFiles_fit = []
-    for f in os.listdir(directory_output):
-        if f.lower().endswith(".h5") and base_string+str(modeltoplot) in f:
-            fileName=directory_output + f
-            nameFiles_fit.append(fileName)
-            print(f)
-            
-    nameFiles_fit_sorted = sorted(
-        nameFiles_fit,
-        key=lambda f: int(re.findall(r'\d+', f)[-2])
-    )
-    return nameFiles_fit_sorted
-
-def read_png_sort(directory_output,base_string,modeltoplot):
-    import re
-    
-    # read and sort png
-    pngs1 = []
-    for f in os.listdir(directory_output):
-        if f.lower().endswith(".png") and base_string+str(modeltoplot) in f:
-            pngs1.append(directory_output+ f)
-            print(f)
-
-    pngs_sorted = sorted(
-        pngs1,
-        key=lambda f: int(re.findall(r'\d+', f)[-1])
-    )
-    return pngs_sorted

@@ -113,7 +113,7 @@ def json_alertupdate(trigger_time: str,
         "t90_error": [0.],
         "t50": 0.,
         "t50_error": [0.],
-        "best_fit_model": "Band",
+        "best_fit_model": "TBD",
         "band": {
             "amplitude": 0.,
             "amplitude_error": 0.,

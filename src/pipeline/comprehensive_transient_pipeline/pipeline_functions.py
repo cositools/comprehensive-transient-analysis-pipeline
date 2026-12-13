@@ -22,7 +22,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect
+    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -42,16 +42,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     trigger_l = []
     trigger_b = []
 
-    for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".txt") and 'tsdetect' in f:
-            fileName=directory_output+'timescan/'+ f
-            nameFiles_TS.append(fileName)
-            print(f)
-
-    nameFiles_TS_sorted = sorted(
-        nameFiles_TS,
-        key=lambda f: int(re.findall(r'\d+', f)[-1])
-    )
+    nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','tsdetect','.txt')
     
     ## Anomaly detection trigger
     AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
@@ -146,7 +137,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,produce_alert_json
+    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,produce_alert_json,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -164,16 +155,8 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     trigger_l = []
     trigger_b = []
     if input_method=="scan_ts":
-        for f in os.listdir(directory_output+'timescan/'):
-            if f.lower().endswith(".txt") and 'tsdetect' in f:
-                fileName=directory_output+'timescan/'+ f
-                nameFiles_TS.append(fileName)
-                print(f)
 
-        nameFiles_TS_sorted = sorted(
-            nameFiles_TS,
-            key=lambda f: int(re.findall(r'\d+', f)[-1])
-        )
+        nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','tsdetect','.txt')
         time_frame=0
         for file in nameFiles_TS_sorted:
             measured_l_tmp,measured_b_tmp,error_coo_tmp,maxumumTS_tmp=read_cosi_ts_detect(file)

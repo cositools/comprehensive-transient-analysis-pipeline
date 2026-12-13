@@ -21,7 +21,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     import math
     import sys
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_anomaly_detection_config
+    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_anomaly_detection_config,list_and_sort_files
     
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
@@ -47,17 +47,9 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     maxumum_b = []
     nameFiles_TS = []
     timeFiles = []
-    for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".txt"):
-            fileName=directory_output+'timescan/'+ f
-            nameFiles_TS.append(fileName)
-            print(f)
 
-    nameFiles_TS_sorted = sorted(
-        nameFiles_TS,
-        key=lambda f: int(re.findall(r'\d+', f)[-1])
-    )
-
+    nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','','.txt')
+    
     for name in nameFiles_TS_sorted:
         num = re.findall(r"\d+", name)[-1]
         measured_l_tmp,measured_b_tmp,error_coo_tmp,maxumumTS_tmp=read_cosi_ts_detect(name)
@@ -67,22 +59,10 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
         maxumum_b.append(measured_b_tmp)
     
     pages = []
-    pngs = []
-    # read png for scan 
-    for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".png") and "raw_ts" in f:
-            pngs.append(directory_output+'timescan/'+ f)
-            print(f)
+    pngs_sorted = list_and_sort_files(directory_output+'timescan/','raw_ts','.png')
+    pngs_ext_sorted = list_and_sort_files(directory_output,'raw_ts','.png')
+    pngs_sorted.extend(pngs_ext_sorted)
 
-    pngs_sorted = sorted(
-        pngs,
-        key=lambda f: int(re.findall(r'\d+', f)[-1])
-    )
-
-    # read png for external trigger
-    for t in range(len(externalTrigger_start)):
-        time_start=str(int(externalTrigger_start[t]))
-        pngs_sorted.append(directory_output+'raw_ts_'+time_start+'.png')
     
     frame_numtot=len(pngs_sorted)
     frame_numtot_external=len(externalTrigger_start)

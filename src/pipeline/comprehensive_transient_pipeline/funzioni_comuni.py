@@ -257,28 +257,6 @@ def read_file_histo(data_full,startPoint,endPoint,resolutionImage_tmp,binNumTime
     imagePlotX_Z_t_tmp=test5_flat.view(coord1, resolutionImage_tmp,  mult_CNN * resolutionImage_tmp,resolutionImage_tmp, n_t).to(torch.float32)
     return imagePlotX_Z_t_tmp
 
-def read_spectral_fit_info(filetoprint,dir_plots,modeltoplot):
-    from histpy import Histogram
-    import os
-    import re
-    import h5py
-
-    nameFiles_fit = []
-    for f in os.listdir(dir_plots):
-        if f.lower().endswith(".h5") and str(modeltoplot) in f:
-            fileName=dir_plots+ f
-            nameFiles_fit.append(fileName)
-            print(f)
-            
-    nameFiles_fit_sorted = sorted(
-        nameFiles_fit,
-        key=lambda f: int(re.findall(r'\d+', f)[-2])
-    )
-
-    with h5py.File(nameFiles_fit_sorted[int(filetoprint)], "r") as f:
-        data = f['AnalysisResults_0']    # leggi un dataset come array NumPy
-        return data['NAME'][:],data['VALUE'][:],data['NEGATIVE_ERROR'][:],data['POSITIVE_ERROR'][:],data['UNIT'][:],nameFiles_fit_sorted[int(filetoprint)]
-
 def read_trigger_content_multiple_yaml(lib_dir,filelistname):
     import sys
     sys.path.append(lib_dir)
@@ -630,3 +608,33 @@ def convert_gal_to_eq(time,lat,long):
     dec = c.icrs.dec.deg
     
     return dt,ra,dec
+
+
+def list_and_sort_files(directory_output,string_to_find,file_type):
+    import os
+    import re
+    digit_to_test=-2 if file_type=='.h5' else -1 
+    
+    nameFiles_TS = []
+    for f in os.listdir(directory_output):
+        if f.lower().endswith(str(file_type)) and str(string_to_find) in f:
+            fileName=directory_output+ f
+            nameFiles_TS.append(fileName)
+
+    nameFiles_TS_sorted = sorted(
+        nameFiles_TS,
+        key=lambda f: int(re.findall(r'\d+', f)[digit_to_test])
+    )
+    
+    return nameFiles_TS_sorted
+
+def read_spectral_fit_info(filetoprint,dir_plots,modeltoplot):
+    from histpy import Histogram
+    import os
+    import re
+    import h5py
+
+    nameFiles_fit_sorted = list_and_sort_files(dir_plots,modeltoplot,'.h5')
+    with h5py.File(nameFiles_fit_sorted[int(filetoprint)], "r") as f:
+        data = f['AnalysisResults_0']    # leggi un dataset come array NumPy
+        return data['NAME'][:],data['VALUE'][:],data['NEGATIVE_ERROR'][:],data['POSITIVE_ERROR'][:],data['UNIT'][:],nameFiles_fit_sorted[int(filetoprint)]

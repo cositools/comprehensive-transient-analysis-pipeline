@@ -22,7 +22,7 @@ def create_output_files_transient_scan_tsmap(cosipy_yaml_input,lib_dir,time_tot_
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient
+    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -31,19 +31,8 @@ def create_output_files_transient_scan_tsmap(cosipy_yaml_input,lib_dir,time_tot_
     directory_output =full_config["general_pipeline_config"]["directory_output"]
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
     threshold_TS=full_config["general_pipeline_config"]["ts_threshold"]
-
-    nameFiles_TS = []
-
-    for f in os.listdir(directory_output+'timescan/'):
-        if f.lower().endswith(".txt") and 'tsdetect' in f:
-            fileName=directory_output+'timescan/'+ f
-            nameFiles_TS.append(fileName)
-        print(f)
-
-    nameFiles_TS_sorted = sorted(
-        nameFiles_TS,
-        key=lambda f: int(re.findall(r'\d+', f)[-1])
-    )
+    
+    nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','tsdetect','.txt')
 
     time_frame=0
     for file in nameFiles_TS_sorted:
@@ -85,8 +74,6 @@ def create_output_files_transient_ext_tsmap(cosipy_yaml_input,lib_dir,time_tot_s
         if maxumumTS>float(threshold_TS):
             select_data_transient(cosipy_yaml_input,lib_dir,time_start,time_stop,'/home/gamma/workspace/data/',0,0,time_tot_start,time_tot_stop)
 
-
-
 def create_output_files_transient_scan_cnn(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys
     import os
@@ -116,7 +103,6 @@ def create_output_files_transient_scan_cnn(cosipy_yaml_input,lib_dir,time_tot_st
     # Anomaly detection + CNN output
     if AD_maximumloss>float(threshold_loss):
         select_data_transient(cosipy_yaml_input,lib_dir,AD_tstart,AD_tstop,'/home/gamma/workspace/data/',1,1,time_tot_start,time_tot_stop)
-
 
 def create_output_files_transient_ext_cnn(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys
@@ -151,3 +137,4 @@ def create_output_files_transient_ext_cnn(cosipy_yaml_input,lib_dir,time_tot_sta
 
         if AD_maximumloss>float(threshold_loss):
             select_data_transient(cosipy_yaml_input,lib_dir,time_start,time_stop,'/home/gamma/workspace/data/',0,1,time_tot_start,time_tot_stop)
+
