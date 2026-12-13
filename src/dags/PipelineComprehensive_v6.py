@@ -7,6 +7,7 @@ from airflow.operators.empty import EmptyOperator
 from airflow.operators.python import ExternalPythonOperator,BranchPythonOperator
 from numpy import ndarray
 from airflow.utils.trigger_rule import TriggerRule
+from airflow.utils.task_group import TaskGroup
 
 def monitor_data():
     directory_monitor = "/home/gamma/workspace/data/obs/"
@@ -56,21 +57,7 @@ def build_custom(dag):
 
         from binning_data import execute_bindata_grb
         execute_bindata_grb(config_path,lib_dir,t_start,t_stop)
-
-    ged_data_binning = ExternalPythonOperator(
-        task_id="Data_Binning",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=binning_data,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
-    #######################################
-    
+        
     #######################################
     # bin background file
     def binning_data_bk(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -81,21 +68,6 @@ def build_custom(dag):
 
         from binning_data import execute_bindata_background
         execute_bindata_background(config_path,lib_dir,t_start,t_stop)
-
-    ged_data_binning_bk = ExternalPythonOperator(
-        task_id="Background_Binning",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=binning_data_bk,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-
-        },
-        dag=dag,
-    )
-    #######################################
     
     #######################################
     # TS map scan
@@ -107,20 +79,6 @@ def build_custom(dag):
 
         from ts_map import execute_tsmap_scan
         execute_tsmap_scan(config_path,lib_dir,t_start,t_stop)
-
-    ged_ts_map_scan = ExternalPythonOperator(
-        task_id="TSMap_scan",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=ts_map_scan,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
-    #######################################
     
     #######################################
     # TS map external
@@ -132,18 +90,6 @@ def build_custom(dag):
 
         from ts_map import execute_tsmap_external
         execute_tsmap_external(config_path,lib_dir)
-
-    ged_ts_map_external = ExternalPythonOperator(
-        task_id="TSMap_external",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=ts_map_external,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-        },
-        dag=dag,
-    )
-    #######################################
     
     #######################################
     # Check for external triggers
@@ -168,9 +114,7 @@ def build_custom(dag):
 
         },
     )
-    
-    #######################################
-    
+        
     #######################################
     # Spectral fit 
     def execute_spectral_fit(config_path: str, lib_dir: str,model_fit: int, scan_flag: int, flag_CNN_in: int,t_start: int,t_stop: int):
@@ -178,109 +122,6 @@ def build_custom(dag):
         sys.path.append(lib_dir)
         from spectral_fit import execute_threemlfit
         execute_threemlfit(config_path,lib_dir,model_fit,scan_flag,flag_CNN_in,t_start,t_stop)
-    
-    fittask_externaltrigger = []
-    for i in range(2):
-        modelname=""
-        if i==0:
-            modelname="fit_spectrum_pw_externaltrigger"
-        if i==1:
-            modelname="fit_spectrum_band_externaltrigger"
-
-        t = ExternalPythonOperator(
-        task_id=modelname,
-        python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
-        python_callable=execute_spectral_fit,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "model_fit": i,
-            "scan_flag": 0,
-            "flag_CNN_in": 0,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-
-        },
-
-        )
-        fittask_externaltrigger.append(t)
-        
-    fittask_CNN2 = []
-    for i in range(2):
-        modelname=""
-        if i==0:
-            modelname="fit_spectrum_pw_CNN_ext"
-        if i==1:
-            modelname="fit_spectrum_band_CNN_ext"
-
-        t = ExternalPythonOperator(
-        task_id=modelname,
-        python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
-        python_callable=execute_spectral_fit,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "model_fit": i,
-            "scan_flag": 0,
-            "flag_CNN_in": 1,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-
-        )
-        fittask_CNN2.append(t)
-
-    fittask_CNN = []
-    for i in range(2):
-        modelname=""
-        if i==0:
-            modelname="fit_spectrum_pw_CNN"
-        if i==1:
-            modelname="fit_spectrum_band_CNN"
-
-        t = ExternalPythonOperator(
-        task_id=modelname,
-        python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
-        python_callable=execute_spectral_fit,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "model_fit": i,
-            "scan_flag": 1,
-            "flag_CNN_in": 1,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-
-        )
-        fittask_CNN.append(t)
-    
-    fittask_scan = []
-    for i in range(2):
-        modelname=""
-        if i==0:
-            modelname="fit_spectrum_pw_scan"
-        if i==1:
-            modelname="fit_spectrum_band_scan"
-
-        t = ExternalPythonOperator(
-        task_id=modelname,
-        python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
-        python_callable=execute_spectral_fit,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "model_fit": i,
-            "scan_flag": 1,
-            "flag_CNN_in": 0,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-
-        )
-        fittask_scan.append(t)
-        
-    #######################################
     
     #######################################
     # Build imaging pdf
@@ -303,7 +144,6 @@ def build_custom(dag):
         },
         dag=dag,
     )
-    #######################################
     
     #######################################
     # Build spectral fit pdf
@@ -315,28 +155,6 @@ def build_custom(dag):
 
         from save_spectralfit import build_spectral_fit
         build_spectral_fit(config_path,lib_dir,model_merge)
-
-    merge_spectral_fit_multiple = []
-    for i in range(2):
-        modelname=""
-        if i==0:
-            modelname="pw"
-        if i==1:
-            modelname="band"
-
-        t = ExternalPythonOperator(
-        task_id='merge_spectral_fit_plots_'+modelname,
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=build_spectral_pdf,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "model_merge": modelname
-        },
-        )
-        merge_spectral_fit_multiple.append(t)
-
-    #######################################
     
     #######################################
     # Build alert file
@@ -359,7 +177,6 @@ def build_custom(dag):
         },
         dag=dag,
     )
-    #######################################
     
     #######################################
     # Build quick alert file scan tsmap
@@ -371,17 +188,6 @@ def build_custom(dag):
 
         from pipeline_functions import prepare_alert_quick_response
         prepare_alert_quick_response(config_path,lib_dir,"scan_ts")
-
-    build_alert_quick_task_scan_ts= ExternalPythonOperator(
-        task_id="Build_alert_quick_task_scan_ts",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=build_alert_quick_scan_ts,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-        },
-        dag=dag,
-    )
     
     #######################################
     # Build quick alert file external tsmap
@@ -393,17 +199,6 @@ def build_custom(dag):
 
         from pipeline_functions import prepare_alert_quick_response
         prepare_alert_quick_response(config_path,lib_dir,"ext_ts")
-
-    build_alert_quick_task_ext_ts= ExternalPythonOperator(
-        task_id="Build_alert_quick_task_ext_ts",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=build_alert_quick_ext_ts,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-        },
-        dag=dag,
-    )
     
     # Build quick alert file scan tsmap
     def build_alert_quick_scan_cnn(config_path: str, lib_dir: str):
@@ -414,17 +209,6 @@ def build_custom(dag):
 
         from pipeline_functions import prepare_alert_quick_response
         prepare_alert_quick_response(config_path,lib_dir,"scan_cnn")
-
-    build_alert_quick_task_scan_cnn= ExternalPythonOperator(
-        task_id="Build_alert_quick_task_scan_cnn",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=build_alert_quick_scan_cnn,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-        },
-        dag=dag,
-    )
     
     # Build quick alert file scan tsmap
     def build_alert_quick_ext_cnn(config_path: str, lib_dir: str):
@@ -435,17 +219,6 @@ def build_custom(dag):
 
         from pipeline_functions import prepare_alert_quick_response
         prepare_alert_quick_response(config_path,lib_dir,"ext_cnn")
-
-    build_alert_quick_task_ext_cnn= ExternalPythonOperator(
-        task_id="Build_alert_quick_task_ext_cnn",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=build_alert_quick_ext_cnn,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-        },
-        dag=dag,
-    )
     
     # redefine config for specific data download
     def redefine_config(config_path: str, lib_dir: str,dir_mon: str):
@@ -491,7 +264,6 @@ def build_custom(dag):
         },
         dag=dag,
     )
-    #######################################
     
     #######################################
     # Anomaly detection
@@ -503,21 +275,6 @@ def build_custom(dag):
 
         from anomaly_detection import anomaly_detection_autoencoder
         anomaly_detection_autoencoder(config_path,lib_dir,t_start,t_stop)
-
-    transient_id_anomaly_task = ExternalPythonOperator(
-        task_id="AnomalyDetection",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_id_anomaly,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-
-        },
-        dag=dag,
-    )
-    #######################################
     
     #######################################
     # Anomaly detection - EXTERNAL
@@ -529,21 +286,7 @@ def build_custom(dag):
 
         from anomaly_detection import anomaly_detection_autoencoder_ext
         anomaly_detection_autoencoder_ext(config_path,lib_dir,t_start,t_stop)
-
-    transient_id_anomaly_task_ext = ExternalPythonOperator(
-        task_id="AnomalyDetectionExternal",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_id_anomaly_ext,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
-    #######################################
-    
+            
     #######################################
     # CNN localization
     def localization_cnn(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -554,22 +297,6 @@ def build_custom(dag):
 
         from cnn_localization import cnn_locate
         cnn_locate(config_path,lib_dir,t_start,t_stop)
-
-    localization_cnn_task = ExternalPythonOperator(
-        task_id="CNN_localization",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=localization_cnn,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-
-        },
-        dag=dag,
-    )
-    
-    #######################################
     
     #######################################
     # CNN localization
@@ -581,21 +308,8 @@ def build_custom(dag):
 
         from cnn_localization import cnn_locate_ext
         cnn_locate_ext(config_path,lib_dir,t_start,t_stop)
-
-    localization_cnn_task_ext = ExternalPythonOperator(
-        task_id="CNN_localization_ext",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=localization_cnn_ext,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-
-        },
-        dag=dag,
-    )
-
+        
+    #######################################
     #  save transient fits files
     def transient_fits_save_scan_tsmap(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
@@ -605,20 +319,8 @@ def build_custom(dag):
 
         from create_output_fits import create_output_files_transient_scan_tsmap
         create_output_files_transient_scan_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
-    
-    save_fits_scan_tsmap = ExternalPythonOperator(
-        task_id="save_transient_fits_scan_tsmap",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_fits_save_scan_tsmap,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
-    
+        
+    #######################################
     #  save transient fits files
     def transient_fits_save_ext_tsmap(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
@@ -628,20 +330,8 @@ def build_custom(dag):
 
         from create_output_fits import create_output_files_transient_ext_tsmap
         create_output_files_transient_ext_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
-    
-    save_fits_ext_tsmap = ExternalPythonOperator(
-        task_id="save_transient_fits_ext_tsmap",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_fits_save_ext_tsmap,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
 
+    #######################################
     #  save transient fits files
     def transient_fits_save_scan_cnn(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
@@ -651,20 +341,8 @@ def build_custom(dag):
 
         from create_output_fits import create_output_files_transient_scan_cnn
         create_output_files_transient_scan_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
-    
-    save_fits_scan_cnn = ExternalPythonOperator(
-        task_id="save_transient_fits_scan_cnn",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_fits_save_scan_cnn,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
 
+    #######################################
     #  save transient fits files
     def transient_fits_save_ext_cnn(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
         import os
@@ -673,22 +351,9 @@ def build_custom(dag):
         sys.path.append(lib_dir)
 
         from create_output_fits import create_output_files_transient_ext_cnn
-        create_output_files_transient_ext_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
-    
-    save_fits_ext_cnn = ExternalPythonOperator(
-        task_id="save_transient_fits_ext_cnn",
-        python=EXTERNAL_PYTHON_COSIPY,
-        python_callable=transient_fits_save_ext_cnn,
-        op_kwargs={
-            "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
-            "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
-            "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
-            "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
-        },
-        dag=dag,
-    )
-    
+        create_output_files_transient_ext_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)    
 
+    #######################################
     #  post process
     def post_process_funct(config_path: str, lib_dir: str,monit_dir: str):
         import os
@@ -711,29 +376,374 @@ def build_custom(dag):
         dag=dag,
     )
     
-    #######################################
     
     #######################################
-
     join = EmptyOperator(task_id="join")
     join2 = EmptyOperator(task_id="join2")
     join3 = EmptyOperator(task_id="join3")
-    
-    ######### wiring definition #####
-    
-    define_config>>cleanup_task>>[ged_data_binning,ged_data_binning_bk]>>join
-    join>>[ged_ts_map_scan,transient_id_anomaly_task,check_external_funct]
-    
-    ged_ts_map_scan>>fittask_scan>>save_fits_scan_tsmap>>build_alert_quick_task_scan_ts>>join2
-    transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>save_fits_scan_cnn>>build_alert_quick_task_scan_cnn>>join2
-    check_external_funct>>join3
-    join3>>[ged_ts_map_external,transient_id_anomaly_task_ext]
-    ged_ts_map_external>>fittask_externaltrigger>>save_fits_ext_tsmap>>build_alert_quick_task_ext_ts>>join2
-    transient_id_anomaly_task_ext>>localization_cnn_task_ext>>fittask_CNN2>>save_fits_ext_cnn>>build_alert_quick_task_ext_cnn>>join2
-    join2>>ged_light_curve>>build_pdf_task>>merge_spectral_fit_multiple>>build_alert_task>>post_process
-    
-    ################################
 
+
+    #######################################
+    # Task groups definition
+    #######################################
+
+    #######################################
+    # Binning
+    with TaskGroup("bin_all", tooltip="Bins data and background",dag=dag) as bin_all:
+        ged_data_binning = ExternalPythonOperator(
+            task_id="Data_Binning",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=binning_data,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        ged_data_binning_bk = ExternalPythonOperator(
+            task_id="Background_Binning",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=binning_data_bk,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+                
+            },
+            dag=dag,
+        )
+        [ged_data_binning,ged_data_binning_bk]
+
+    #######################################
+    # Scan TS task group definition
+    with TaskGroup("TS_scan", tooltip="TS scan group",dag=dag) as ts_scan:
+        ged_ts_map_scan = ExternalPythonOperator(
+            task_id="TSMap_scan",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=ts_map_scan,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+        
+        fittask_scan = []
+        for i in range(2):
+            modelname=""
+            if i==0:
+                modelname="fit_spectrum_pw_scan"
+            if i==1:
+                modelname="fit_spectrum_band_scan"
+
+            t = ExternalPythonOperator(
+                task_id=modelname,
+                python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
+                python_callable=execute_spectral_fit,
+                op_kwargs={
+                    "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                    "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                    "model_fit": i,
+                    "scan_flag": 1,
+                    "flag_CNN_in": 0,
+                    "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                    "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+                },
+                
+            )
+            fittask_scan.append(t)
+        
+        save_fits_scan_tsmap = ExternalPythonOperator(
+            task_id="save_transient_fits_scan_tsmap",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=transient_fits_save_scan_tsmap,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        build_alert_quick_task_scan_ts= ExternalPythonOperator(
+            task_id="Build_alert_quick_task_scan_ts",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=build_alert_quick_scan_ts,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            },
+            dag=dag,
+        )
+        
+        ged_ts_map_scan>>fittask_scan>>save_fits_scan_tsmap>>build_alert_quick_task_scan_ts
+
+    #######################################
+    # Scan Neural Networks task group definition
+    with TaskGroup("NN_scan", tooltip="NN scan group",dag=dag) as nn_scan:
+        transient_id_anomaly_task = ExternalPythonOperator(
+            task_id="AnomalyDetection",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=transient_id_anomaly,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        localization_cnn_task = ExternalPythonOperator(
+            task_id="CNN_localization",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=localization_cnn,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",  
+            },
+            dag=dag,
+        )
+
+        fittask_CNN = []
+        for i in range(2):
+            modelname=""
+            if i==0:
+                modelname="fit_spectrum_pw_CNN"
+            if i==1:
+                modelname="fit_spectrum_band_CNN"
+            
+            t = ExternalPythonOperator(
+                task_id=modelname,
+                python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
+                python_callable=execute_spectral_fit,
+                op_kwargs={
+                    "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                    "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                    "model_fit": i,
+                    "scan_flag": 1,
+                    "flag_CNN_in": 1,
+                    "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                    "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+                },
+                
+            )
+            fittask_CNN.append(t)
+            
+        save_fits_scan_cnn = ExternalPythonOperator(
+            task_id="save_transient_fits_scan_cnn",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=transient_fits_save_scan_cnn,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        build_alert_quick_task_scan_cnn= ExternalPythonOperator(
+            task_id="Build_alert_quick_task_scan_cnn",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=build_alert_quick_scan_cnn,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            },
+            dag=dag,
+        )
+        
+        transient_id_anomaly_task>>localization_cnn_task>>fittask_CNN>>save_fits_scan_cnn>>build_alert_quick_task_scan_cnn
+
+    # External TSMap task group definition
+    with TaskGroup("TS_external", tooltip="TSMap external group",dag=dag) as ts_ext:
+        ged_ts_map_external = ExternalPythonOperator(
+            task_id="TSMap_external",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=ts_map_external,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            },
+            dag=dag,
+        )
+
+        fittask_externaltrigger = []
+        for i in range(2):
+            modelname=""
+            if i==0:
+                modelname="fit_spectrum_pw_externaltrigger"
+            if i==1:
+                modelname="fit_spectrum_band_externaltrigger"
+
+            t = ExternalPythonOperator(
+                task_id=modelname,
+                python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
+                python_callable=execute_spectral_fit,
+                op_kwargs={
+                    "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                    "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                    "model_fit": i,
+                    "scan_flag": 0,
+                    "flag_CNN_in": 0,
+                    "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                    "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+                },
+            )
+            fittask_externaltrigger.append(t)
+
+        save_fits_ext_tsmap = ExternalPythonOperator(
+            task_id="save_transient_fits_ext_tsmap",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=transient_fits_save_ext_tsmap,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        build_alert_quick_task_ext_ts= ExternalPythonOperator(
+            task_id="Build_alert_quick_task_ext_ts",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=build_alert_quick_ext_ts,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            },
+            dag=dag,
+        )
+        
+        ged_ts_map_external>>fittask_externaltrigger>>save_fits_ext_tsmap>>build_alert_quick_task_ext_ts
+
+    #######################################
+    # External NN task group definition
+    with TaskGroup("NN_external", tooltip="Neural Network external group",dag=dag) as nn_ext:
+        transient_id_anomaly_task_ext = ExternalPythonOperator(
+            task_id="AnomalyDetectionExternal",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=transient_id_anomaly_ext,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        localization_cnn_task_ext = ExternalPythonOperator(
+            task_id="CNN_localization_ext",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=localization_cnn_ext,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",       
+            },
+            dag=dag,
+        )
+        
+        fittask_CNN2 = []
+        for i in range(2):
+            modelname=""
+            if i==0:
+                modelname="fit_spectrum_pw_CNN_ext"
+            if i==1:
+                modelname="fit_spectrum_band_CNN_ext"
+
+            t = ExternalPythonOperator(
+                task_id=modelname,
+                python=EXTERNAL_PYTHON_COSIPY,  # Specifica l'interprete dell'ambiente cosipy
+                python_callable=execute_spectral_fit,
+                op_kwargs={
+                    "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                    "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                    "model_fit": i,
+                    "scan_flag": 0,
+                    "flag_CNN_in": 1,
+                    "t_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                    "t_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+                },
+                
+            )
+            fittask_CNN2.append(t)
+
+        save_fits_ext_cnn = ExternalPythonOperator(
+            task_id="save_transient_fits_ext_cnn",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=transient_fits_save_ext_cnn,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                "time_tot_start": "{{ ti.xcom_pull(task_ids='define_day_config')[1] }}",
+                "time_tot_stop": "{{ ti.xcom_pull(task_ids='define_day_config')[2] }}",
+            },
+            dag=dag,
+        )
+
+        build_alert_quick_task_ext_cnn= ExternalPythonOperator(
+            task_id="Build_alert_quick_task_ext_cnn",
+            python=EXTERNAL_PYTHON_COSIPY,
+            python_callable=build_alert_quick_ext_cnn,
+            op_kwargs={
+                "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+            },
+            dag=dag,
+        )
+     
+        transient_id_anomaly_task_ext>>localization_cnn_task_ext>>fittask_CNN2>>save_fits_ext_cnn>>build_alert_quick_task_ext_cnn
+        
+    #######################################
+    # Creates spectral fit pdf
+    with TaskGroup("merge_spectral_fit", tooltip="Merging spectral fit tasks",dag=dag) as spectral_task:
+        merge_spectral_fit_multiple = []
+        for i in range(2):
+            modelname=""
+            if i==0:
+                modelname="pw"
+            if i==1:
+                modelname="band"
+
+            t = ExternalPythonOperator(
+                task_id='merge_spectral_fit_plots_'+modelname,
+                python=EXTERNAL_PYTHON_COSIPY,
+                python_callable=build_spectral_pdf,
+                op_kwargs={
+                    "config_path": "{{ ti.xcom_pull(task_ids='define_day_config')[0] }}",
+                    "lib_dir": LIB_DIR_COMPREHENSIVE_TRANSIENT_PIPELINE,
+                    "model_merge": modelname
+                },
+            )
+            merge_spectral_fit_multiple.append(t)
+
+    #######################################
+    ######### wiring definition #####    
+    define_config>>cleanup_task>>bin_all>>join
+    join>>[ts_scan,nn_scan,check_external_funct]
+    ts_scan>>join2
+    nn_scan>>join2
+    check_external_funct>>join3
+    join3>>[ts_ext,nn_ext]
+    ts_ext>>join2
+    nn_ext>>join2
+    join2>>ged_light_curve>>build_pdf_task>>spectral_task>>build_alert_task>>post_process    
+    ################################
+    
 with COSIDAG(
     dag_id="Comprehensive_GeD_v6",
     schedule_interval=None,
