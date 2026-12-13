@@ -48,7 +48,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     nameFiles_TS = []
     timeFiles = []
 
-    nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','','.txt')
+    nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','cosi-tsdetect','.txt')
     
     for name in nameFiles_TS_sorted:
         num = re.findall(r"\d+", name)[-1]
