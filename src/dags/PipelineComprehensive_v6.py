@@ -229,7 +229,7 @@ def build_custom(dag):
 
         from pipeline_functions import define_day_config
         return define_day_config(config_path,lib_dir,dir_mon)
-        
+    
     define_config = ExternalPythonOperator(
         task_id="define_day_config",
         python=EXTERNAL_PYTHON_COSIPY,
@@ -730,7 +730,7 @@ def build_custom(dag):
                 },
             )
             merge_spectral_fit_multiple.append(t)
-
+    
     #######################################
     ######### wiring definition #####    
     define_config>>cleanup_task>>bin_all>>join
@@ -744,8 +744,9 @@ def build_custom(dag):
     join2>>ged_light_curve>>build_pdf_task>>spectral_task>>build_alert_task>>post_process    
     ################################
     
+    
 with COSIDAG(
-    dag_id="Comprehensive_GeD_v6",
+    dag_id="Comprehensive_GCT",
     schedule_interval=None,
     start_date=datetime(2025, 1, 1),
     monitoring_folders=[monitor_data()],
