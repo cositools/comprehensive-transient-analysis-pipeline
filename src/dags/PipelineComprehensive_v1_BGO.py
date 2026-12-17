@@ -101,7 +101,7 @@ def build_custom(dag):
 
 
 with COSIDAG(
-    dag_id="Comprehensive_BGO_v1",
+    dag_id="Comprehensive_ACS",
     schedule_interval=None,
     start_date=datetime(2025, 1, 1),
     monitoring_folders=[monitor_data()],
