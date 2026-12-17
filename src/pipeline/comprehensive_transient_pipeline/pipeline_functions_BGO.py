@@ -21,7 +21,7 @@ def convert_fits_to_hdf5(cosipy_yaml_input,lib_dir):
     from yayc import Configurator
     from histpy import Histogram
     import matplotlib.pyplot as plt
-    from funzioni_comuni import read_trigger_file,save_output_hdf5
+    from common_utilities import read_trigger_file,save_output_hdf5
     
     full_config = Configurator.open(cosipy_yaml_input)
     fits_file_input_gamma = full_config["fits_to_hdf5"]["fits_data_file_gamma"]
@@ -44,7 +44,7 @@ def basic_light_curve(cosipy_yaml_input,lib_dir):
     from yayc import Configurator
     from histpy import Histogram
     import matplotlib.pyplot as plt
-    from funzioni_comuni import read_trigger_file,print_basic_light_curve
+    from common_utilities import read_trigger_file,print_basic_light_curve
     
     full_config = Configurator.open(cosipy_yaml_input)
     directory_output =full_config["general_pipeline_config"]["directory_output"]
@@ -85,7 +85,7 @@ def moving_average_scan(cosipy_yaml_input,lib_dir):
     from yayc import Configurator
     from histpy import Histogram
     import matplotlib.pyplot as plt
-    from funzioni_comuni import calculate_moving_average,save_trigger_file
+    from common_utilities import calculate_moving_average,save_trigger_file
 
     full_config = Configurator.open(cosipy_yaml_input)
     directory_output =full_config["general_pipeline_config"]["directory_output"]

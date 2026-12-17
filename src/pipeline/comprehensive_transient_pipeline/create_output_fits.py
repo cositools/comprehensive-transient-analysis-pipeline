@@ -22,7 +22,7 @@ def create_output_files_transient_scan_tsmap(cosipy_yaml_input,lib_dir,time_tot_
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,list_and_sort_files
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -54,7 +54,7 @@ def create_output_files_transient_ext_tsmap(cosipy_yaml_input,lib_dir,time_tot_s
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -84,7 +84,7 @@ def create_output_files_transient_scan_cnn(cosipy_yaml_input,lib_dir,time_tot_st
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,read_cosi_AD_detect,read_cosi_CNN_detect
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,read_cosi_AD_detect,read_cosi_CNN_detect
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -114,7 +114,7 @@ def create_output_files_transient_ext_cnn(cosipy_yaml_input,lib_dir,time_tot_sta
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,read_cosi_AD_detect,read_cosi_CNN_detect
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,read_cosi_AD_detect,read_cosi_CNN_detect
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]

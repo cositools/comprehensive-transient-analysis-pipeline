@@ -21,7 +21,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     import math
     import sys
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_anomaly_detection_config,list_and_sort_files
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_anomaly_detection_config,list_and_sort_files
     
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
@@ -128,19 +128,19 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
             maxAnomaly=int(line_anomaly[4])
             stopAnomaly=int(line_anomaly[5])
 
-    font_anomaly = ImageFont.truetype("DejaVuSans.ttf", 20)
-    img_anomaly = Image.open(directory_output+'loss_curve.png')
-    txt_anomaly = Image.new("RGBA", img_anomaly.size)
-    draw_anomaly = ImageDraw.Draw(txt_anomaly)
-    if startAnomaly>0:
-        draw_anomaly.text((50, 50),'Start anomaly '+str(startAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
-        draw_anomaly.text((50, 100),'Stop anomaly '+str(stopAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
-    else:
-        draw_anomaly.text((40, 50),'No anomaly detected! ',font=font_anomaly,fill=(255, 0, 0, 255))
+            font_anomaly = ImageFont.truetype("DejaVuSans.ttf", 20)
+            img_anomaly = Image.open(directory_output+'loss_curve.png')
+            txt_anomaly = Image.new("RGBA", img_anomaly.size)
+            draw_anomaly = ImageDraw.Draw(txt_anomaly)
+            if startAnomaly>0:
+                draw_anomaly.text((50, 50),'Start anomaly '+str(startAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
+                draw_anomaly.text((50, 100),'Stop anomaly '+str(stopAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
+            else:
+                draw_anomaly.text((40, 50),'No anomaly detected! ',font=font_anomaly,fill=(255, 0, 0, 255))
 
-    out_anomaly = Image.alpha_composite(img_anomaly, txt_anomaly)
-    out_anomaly=out_anomaly.resize(imgsize)
-    pages.append(out_anomaly.convert("RGB"))
+            out_anomaly = Image.alpha_composite(img_anomaly, txt_anomaly)
+            out_anomaly=out_anomaly.resize(imgsize)
+            pages.append(out_anomaly.convert("RGB"))
 
     img_anomaly4 = Image.open(directory_output+'imageLoss_GalCoord_rot.png')
     txt_anomaly4 = Image.new("RGBA", img_anomaly4.size)

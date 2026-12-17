@@ -24,7 +24,7 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
     import h5py
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_spectral_fit_info,read_trigger_content_multiple_yaml,list_and_sort_files
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_spectral_fit_info,read_trigger_content_multiple_yaml,list_and_sort_files
     
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)

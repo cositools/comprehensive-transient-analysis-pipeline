@@ -17,7 +17,7 @@ def execute_threemlfit(cosipy_yaml_input,lib_dir,fitmodel,scanvar,CNNinput,time_
     from cosipy.pipeline.task.task import cosi_threemlfit
     import sys
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,format_override_val,read_trigger_content_multiple_yaml,read_cosi_CNN_detect,read_cosi_AD_detect
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,format_override_val,read_trigger_content_multiple_yaml,read_cosi_CNN_detect,read_cosi_AD_detect
     from PIL import Image, ImageDraw, ImageFont
     from threeML import JointLikelihood,DataList,XYLike,Model,PointSource,Constant
     import numpy as np

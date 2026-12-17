@@ -25,7 +25,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_cosi_AD_detect
+    from common_utilities import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_cosi_AD_detect
     from models import CNN3D
     from astropy.time import Time
     from histpy import Histogram
@@ -188,7 +188,7 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_cosi_AD_detect,read_trigger_content_multiple_yaml
+    from common_utilities import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_cosi_AD_detect,read_trigger_content_multiple_yaml
     from models import CNN3D
     from astropy.time import Time
     from histpy import Histogram

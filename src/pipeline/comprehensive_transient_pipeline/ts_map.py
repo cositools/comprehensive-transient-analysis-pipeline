@@ -62,7 +62,7 @@ def execute_tsmap_external(cosipy_yaml_input,lib_dir):
     import sys
     sys.path.append(lib_dir)
 
-    from funzioni_comuni import read_trigger_content_multiple_yaml
+    from common_utilities import read_trigger_content_multiple_yaml
     
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)

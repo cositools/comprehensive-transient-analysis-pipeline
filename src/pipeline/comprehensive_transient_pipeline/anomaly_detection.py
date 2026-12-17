@@ -25,7 +25,7 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config
+    from common_utilities import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config
     from models import Autoencoder
     from astropy.time import Time
     from histpy import Histogram
@@ -171,7 +171,7 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
     import sys
     sys.path.append(lib_dir)
     import healpy as hp
-    from funzioni_comuni import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_trigger_content_multiple_yaml
+    from common_utilities import read_base_pipeline_params,read_file_histo,read_anomaly_detection_config,read_trigger_content_multiple_yaml
     from models import Autoencoder
     from astropy.time import Time
     from histpy import Histogram

@@ -22,7 +22,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,list_and_sort_files
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -137,7 +137,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,produce_alert_json,list_and_sort_files
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,read_cosi_AD_detect,read_cosi_CNN_detect,produce_alert_json,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -202,7 +202,7 @@ def cleanup_and_format(cosipy_yaml_input,lib_dir):
     import sys
     import subprocess
     sys.path.append(lib_dir)
-    from funzioni_comuni import read_base_pipeline_params,read_trigger_content_multiple_yaml,check_start_stop_time
+    from common_utilities import read_base_pipeline_params,read_trigger_content_multiple_yaml,check_start_stop_time
     from threeML import JointLikelihood,DataList,XYLike,Model,PointSource,Constant
 
     from yayc import Configurator
@@ -250,7 +250,7 @@ def define_day_config(cosipy_yaml_input,lib_dir,dir_mon):
     # reads some standard configuration file, defines a specific format and saves the file
     import yaml
     import io
-    from funzioni_comuni import change_yaml_file,extract_date_strings,check_start_stop_time,change_single_level_sub_files
+    from common_utilities import change_yaml_file,extract_date_strings,check_start_stop_time,change_single_level_sub_files
     new_year,new_year_short,new_month,new_day,new_fraction=extract_date_strings(dir_mon)
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
