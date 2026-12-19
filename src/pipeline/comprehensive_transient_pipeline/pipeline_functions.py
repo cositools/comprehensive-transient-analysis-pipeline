@@ -44,19 +44,47 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
 
     nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','tsdetect','.txt')
     
-    ## Anomaly detection trigger
-    AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
-    CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
-   
+    ## Anomaly detection trigger; Scan
+    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+    start_AD_list = []
+    stop_AD_list = []
+    max_AD_list=[]
+    cnn_l_list=[]
+    cnn_b_list=[]
+    for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
+        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
+        CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(nome_cnn)
+        start_AD_list.append(AD_tstart)
+        stop_AD_list.append(AD_tstop)
+        max_AD_list.append(AD_maximumloss)
+        cnn_l_list.append(CNN_measured_l)
+        cnn_b_list.append(CNN_measured_b)
+
+    ## Anomaly detection trigger; External
+    fileList_AD2 = list_and_sort_files(directory_output,'output_anomaly_ext_','.txt')
+    fileList_cnn2 = list_and_sort_files(directory_output,'output_cnn_','.txt')
+    start_AD_list2 = []
+    stop_AD_list2 = []
+    max_AD_list2=[]
+    cnn_l_list2=[]
+    cnn_b_list2=[]
+    for nome_ad, nome_cnn in zip(fileList_AD2,fileList_cnn2):
+        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
+        CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(nome_cnn)
+        start_AD_list2.append(AD_tstart)
+        stop_AD_list2.append(AD_tstop)
+        max_AD_list2.append(AD_maximumloss)
+        cnn_l_list2.append(CNN_measured_l)
+        cnn_b_list2.append(CNN_measured_b)
+        
     triggertype="NONE"
     first_time=1e20
     first_latitude=0
     first_longitude=0
-
     with open(directory_output+"Pseudo_alert.txt", "w") as f:
-        print('Alert from external trigger ',file=f)
+        print('Alert from TSMap external trigger ',file=f)
         print('Origin XYZ (Fast pipeline, GCN...)',file=f)
-
         for i in range(len(externalTrigger_start)):
             time_start=str(int(externalTrigger_start[i]))
             time_stop=str(int(externalTrigger_stop[i]))
@@ -82,6 +110,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
                 print('timeStart ',time_stop,file=f)
 
         print('',file=f)
+        
         print('#############################',file=f)
         print('Alert from TSmap scan ',file=f)
         time_frame=0
@@ -114,18 +143,31 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
             time_frame+=1
         if number_trigger_frames==0:
             print('Independent ',0,file=f)
-
         
         print('',file=f)
         print('#############################',file=f)
-        print('Alert from Anomaly detection + CNN ',file=f)
-        if AD_maximumloss>float(threshold_loss):
-            print('timeStart ',AD_tstart,file=f)
-            print('timeStop ',AD_tstop,file=f)
-            print('Galactic_long ', CNN_measured_l,file=f)
-            print('Galactic_lat ',CNN_measured_b,file=f)
-            print('MaxLoss ',AD_maximumloss,file=f)
-            
+        print('Alert from Anomaly detection + CNN; Scan ',file=f)
+        for ind in range(len(start_AD_list)):
+            if max_AD_list[ind]>float(threshold_loss):
+                print('timeStart ',start_AD_list[ind],file=f)
+                print('timeStop ',stop_AD_list[ind],file=f)
+                print('Galactic_long ',cnn_l_list[ind],file=f)
+                print('Galactic_lat ',cnn_b_list[ind],file=f)
+                print('MaxLoss ',max_AD_list[ind],file=f)
+                print('',file=f)
+
+        print('',file=f)
+        print('#############################',file=f)
+        print('Alert from Anomaly detection + CNN; Ext ',file=f)
+        for ind in range(len(start_AD_list2)):
+            if max_AD_list2[ind]>float(threshold_loss):
+                print('timeStart ',start_AD_list2[ind],file=f)
+                print('timeStop ',stop_AD_list2[ind],file=f)
+                print('Galactic_long ',cnn_l_list2[ind],file=f)
+                print('Galactic_lat ',cnn_b_list2[ind],file=f)
+                print('MaxLoss ',max_AD_list2[ind],file=f)
+                print('',file=f)
+
 ########################################
 def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     import sys
@@ -168,10 +210,13 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     
     if input_method=="scan_cnn":
         ## Anomaly detection trigger
-        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
-        CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
-        if AD_maximumloss>threshold_loss:
-            produce_alert_json(directory_output+'gcn.notices.cosi.scan_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
+        fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+        fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+        for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
+            AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
+            CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(nome_cnn)
+            if AD_maximumloss>threshold_loss:
+                produce_alert_json(directory_output+'gcn.notices.cosi.scan_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
 
     if input_method=="ext_cnn" or input_method=="ext_ts":
         numext=0

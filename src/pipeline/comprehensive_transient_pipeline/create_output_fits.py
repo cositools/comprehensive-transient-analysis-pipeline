@@ -84,7 +84,7 @@ def create_output_files_transient_scan_cnn(cosipy_yaml_input,lib_dir,time_tot_st
     import astropy.units as u
 
     sys.path.append(lib_dir)
-    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,read_cosi_AD_detect,read_cosi_CNN_detect
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,read_trigger_content_multiple_yaml,select_data_transient,read_cosi_AD_detect,read_cosi_CNN_detect,list_and_sort_files
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     t_scan_start_source=full_config["general_pipeline_config"]["t_scan_start_source"]
@@ -97,12 +97,15 @@ def create_output_files_transient_scan_cnn(cosipy_yaml_input,lib_dir,time_tot_st
     full_config2 = Configurator.open(anomaly_config)
     threshold_loss = full_config2["loss_threshold"]
 
-    AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
-    CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
+    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+    for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
+        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
+        CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(nome_cnn)
 
-    # Anomaly detection + CNN output
-    if AD_maximumloss>float(threshold_loss):
-        select_data_transient(cosipy_yaml_input,lib_dir,AD_tstart,AD_tstop,'/home/gamma/workspace/data/',1,1,time_tot_start,time_tot_stop)
+        # Anomaly detection + CNN output
+        if AD_maximumloss>float(threshold_loss):
+            select_data_transient(cosipy_yaml_input,lib_dir,AD_tstart,AD_tstop,'/home/gamma/workspace/data/',1,1,time_tot_start,time_tot_stop)
 
 def create_output_files_transient_ext_cnn(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import sys

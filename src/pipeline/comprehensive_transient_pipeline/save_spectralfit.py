@@ -110,7 +110,8 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
     print('CNN fit results. Scan file ',name_file)
     # writes stuff on the CNN png; scan
     pngs_sorted_CNN = list_and_sort_files(directory_output+'timescan/','raw_spectrum_CNN_'+str(modeltoplot),'.png')
-
+    
+    trigg_num=0
     for f in pngs_sorted_CNN:
         num = re.findall(r"\d+", str(f))[-1]
         img = Image.open(str(f))
@@ -119,7 +120,7 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
 
         font3 = ImageFont.truetype("DejaVuSans.ttf", 20)
         draw = ImageDraw.Draw(txt)
-        draw.text((0, 0),'CNN trigger scan' ,font=font3,fill=(255, 0, 0, 255))
+        draw.text((0, 0),'CNN trigger scan; trigg '+str(trigg_num) ,font=font3,fill=(255, 0, 0, 255))
         draw.text((500, 70),str(modeltoplot) ,font=font3,fill=(255, 0, 0, 255))
         draw.text((500, 100),'Trigger at '+str(num)+' s',font=font,fill=(0, 0, 0, 255))
             
@@ -130,7 +131,8 @@ def build_spectral_fit(cosipy_yaml_input,lib_dir,modeltoplot):
 
         out = Image.alpha_composite(img, txt)
         pages.append(out.convert("RGB"))
-
+        trigg_num+=1
+    
     for t in range(len(externalTrigger_start)):
         name_varCNN,value_varCNN,errneg_varCNN,errpos_varCNN,unit_varCNN,name_file = read_spectral_fit_info(t,directory_output,'CNN_'+modeltoplot+'_ext')
         file_name_png='raw_spectrum_CNN_'+str(modeltoplot) +'_ext_'+str(t)+'.png'

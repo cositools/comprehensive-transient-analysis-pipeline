@@ -62,7 +62,6 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     pngs_sorted = list_and_sort_files(directory_output+'timescan/','raw_ts','.png')
     pngs_ext_sorted = list_and_sort_files(directory_output,'raw_ts','.png')
     pngs_sorted.extend(pngs_ext_sorted)
-
     
     frame_numtot=len(pngs_sorted)
     frame_numtot_external=len(externalTrigger_start)
@@ -115,52 +114,61 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
 
     ## read anomaly detection trigg
     # Add anomaly detection info to output
-    startAnomaly=-1
-    stopAnomaly=-1
-    maxAnomaly=-1
+    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    num_file=0
     
-    f_anomaly_trigg=open(directory_output+out_file)
-    content_anomaly = f_anomaly_trigg.read().splitlines()
-    for line_anomaly_tot in content_anomaly:
-        line_anomaly=line_anomaly_tot.split()
-        if line_anomaly[0]=="t_start,":
-            startAnomaly=int(line_anomaly[3])
-            maxAnomaly=int(line_anomaly[4])
-            stopAnomaly=int(line_anomaly[5])
+    # scan CNN trigger
+    for nome_ad in fileList_AD:
+        startAnomaly=-1
+        stopAnomaly=-1
+        maxAnomaly=-1
+    
+        f_anomaly_trigg=open(nome_ad)
+        content_anomaly = f_anomaly_trigg.read().splitlines()
+        for line_anomaly_tot in content_anomaly:
+            line_anomaly=line_anomaly_tot.split()
+            if line_anomaly[0]=="t_start,":
+                startAnomaly=int(line_anomaly[3])
+                maxAnomaly=int(line_anomaly[4])
+                stopAnomaly=int(line_anomaly[5])
 
-            font_anomaly = ImageFont.truetype("DejaVuSans.ttf", 20)
-            img_anomaly = Image.open(directory_output+'loss_curve.png')
-            txt_anomaly = Image.new("RGBA", img_anomaly.size)
-            draw_anomaly = ImageDraw.Draw(txt_anomaly)
-            if startAnomaly>0:
-                draw_anomaly.text((50, 50),'Start anomaly '+str(startAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
-                draw_anomaly.text((50, 100),'Stop anomaly '+str(stopAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
-            else:
-                draw_anomaly.text((40, 50),'No anomaly detected! ',font=font_anomaly,fill=(255, 0, 0, 255))
+                font_anomaly = ImageFont.truetype("DejaVuSans.ttf", 20)
+                img_anomaly = Image.open(directory_output+'loss_curve_scan_'+str(num_file)+'.png')
+                txt_anomaly = Image.new("RGBA", img_anomaly.size)
+                draw_anomaly = ImageDraw.Draw(txt_anomaly)
+                if startAnomaly>0:
+                    draw_anomaly.text((50, 50),'Start anomaly '+str(startAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
+                    draw_anomaly.text((50, 100),'Stop anomaly '+str(stopAnomaly)+' s',font=font_anomaly,fill=(255, 0, 0, 255))
+                else:
+                    draw_anomaly.text((40, 50),'No anomaly detected! ',font=font_anomaly,fill=(255, 0, 0, 255))
 
-            out_anomaly = Image.alpha_composite(img_anomaly, txt_anomaly)
-            out_anomaly=out_anomaly.resize(imgsize)
-            pages.append(out_anomaly.convert("RGB"))
+                out_anomaly = Image.alpha_composite(img_anomaly, txt_anomaly)
+                out_anomaly=out_anomaly.resize(imgsize)
+                pages.append(out_anomaly.convert("RGB"))
+                
+        img_anomaly4 = Image.open(directory_output+'imageLoss_GalCoord_rot_scan_'+str(num_file)+'.png')
+        txt_anomaly4 = Image.new("RGBA", img_anomaly4.size)
+        out_anomaly4 = Image.alpha_composite(img_anomaly4, txt_anomaly4)
+        draw_anomaly4 = ImageDraw.Draw(txt_anomaly4)
+        draw_anomaly4.text((0, 0),'Anomaly detection loss projected',font=font_anomaly,fill=(255, 0, 0, 255))
+        draw_anomaly4.text((0, 20),'Scan. Detection '+str(num_file),font=font_anomaly,fill=(255, 0, 0, 255))
 
-    img_anomaly4 = Image.open(directory_output+'imageLoss_GalCoord_rot.png')
-    txt_anomaly4 = Image.new("RGBA", img_anomaly4.size)
-    out_anomaly4 = Image.alpha_composite(img_anomaly4, txt_anomaly4)
-    draw_anomaly4 = ImageDraw.Draw(txt_anomaly4)
-    draw_anomaly4.text((0, 0),'Anomaly detection loss projected',font=font_anomaly,fill=(255, 0, 0, 255))
-    out_anomaly4 = Image.alpha_composite(img_anomaly4, txt_anomaly4)
-    out_anomaly4=out_anomaly4.resize(imgsize)
-    pages.append(out_anomaly4.convert("RGB"))
+        out_anomaly4 = Image.alpha_composite(img_anomaly4, txt_anomaly4)
+        out_anomaly4=out_anomaly4.resize(imgsize)
+        pages.append(out_anomaly4.convert("RGB"))
 
-    img_anomaly5 = Image.open(directory_output+'timescan/'+'CNNSignal.png')
-    txt_anomaly5 = Image.new("RGBA", img_anomaly5.size)
-    out_anomaly5 = Image.alpha_composite(img_anomaly5, txt_anomaly5)
-    draw_anomaly5 = ImageDraw.Draw(txt_anomaly5)
-    draw_anomaly5.text((10, 10),'CNN output',font=font_anomaly,fill=(255, 0, 0, 255))
-    out_anomaly5 = Image.alpha_composite(img_anomaly5, txt_anomaly5)
-    out_anomaly5=out_anomaly5.resize(imgsize)
+        img_anomaly5 = Image.open(directory_output+'timescan/'+'CNNSignal_'+str(num_file)+'.png')
+        txt_anomaly5 = Image.new("RGBA", img_anomaly5.size)
+        out_anomaly5 = Image.alpha_composite(img_anomaly5, txt_anomaly5)
+        draw_anomaly5 = ImageDraw.Draw(txt_anomaly5)
+        draw_anomaly5.text((10, 10),'CNN output; Scan; Detection '+str(num_file),font=font_anomaly,fill=(255, 0, 0, 255))
+        out_anomaly5 = Image.alpha_composite(img_anomaly5, txt_anomaly5)
+        out_anomaly5=out_anomaly5.resize(imgsize)
 
-    pages.append(out_anomaly5.convert("RGB"))
+        pages.append(out_anomaly5.convert("RGB"))
+        num_file+=1
 
+    # external CNN trigger
     font22 = ImageFont.truetype("DejaVuSans.ttf", 13)
     font_anomaly_2 = ImageFont.truetype("DejaVuSans.ttf", 15)
     for t in range(len(externalTrigger_start)):

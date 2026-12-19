@@ -114,7 +114,7 @@ def build_custom(dag):
 
         },
     )
-        
+    
     #######################################
     # Spectral fit 
     def execute_spectral_fit(config_path: str, lib_dir: str,model_fit: int, scan_flag: int, flag_CNN_in: int,t_start: int,t_stop: int):
@@ -122,7 +122,7 @@ def build_custom(dag):
         sys.path.append(lib_dir)
         from spectral_fit import execute_threemlfit
         execute_threemlfit(config_path,lib_dir,model_fit,scan_flag,flag_CNN_in,t_start,t_stop)
-    
+
     #######################################
     # Build imaging pdf
     def build_pdf(config_path: str, lib_dir: str):
@@ -155,7 +155,7 @@ def build_custom(dag):
 
         from save_spectralfit import build_spectral_fit
         build_spectral_fit(config_path,lib_dir,model_merge)
-    
+            
     #######################################
     # Build alert file
     def build_alert_file(config_path: str, lib_dir: str):
@@ -200,7 +200,7 @@ def build_custom(dag):
         from pipeline_functions import prepare_alert_quick_response
         prepare_alert_quick_response(config_path,lib_dir,"ext_ts")
     
-    # Build quick alert file scan tsmap
+    # Build quick alert file scan cnn
     def build_alert_quick_scan_cnn(config_path: str, lib_dir: str):
         import os
         import sys
@@ -209,8 +209,8 @@ def build_custom(dag):
 
         from pipeline_functions import prepare_alert_quick_response
         prepare_alert_quick_response(config_path,lib_dir,"scan_cnn")
-    
-    # Build quick alert file scan tsmap
+
+    # Build quick alert file ext cnn
     def build_alert_quick_ext_cnn(config_path: str, lib_dir: str):
         import os
         import sys
@@ -275,7 +275,7 @@ def build_custom(dag):
 
         from anomaly_detection import anomaly_detection_autoencoder
         anomaly_detection_autoencoder(config_path,lib_dir,t_start,t_stop)
-    
+     
     #######################################
     # Anomaly detection - EXTERNAL
     def transient_id_anomaly_ext(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -286,7 +286,7 @@ def build_custom(dag):
 
         from anomaly_detection import anomaly_detection_autoencoder_ext
         anomaly_detection_autoencoder_ext(config_path,lib_dir,t_start,t_stop)
-            
+    
     #######################################
     # CNN localization
     def localization_cnn(config_path: str, lib_dir: str,t_start: int,t_stop: int):
@@ -297,6 +297,7 @@ def build_custom(dag):
 
         from cnn_localization import cnn_locate
         cnn_locate(config_path,lib_dir,t_start,t_stop)
+        
     
     #######################################
     # CNN localization
@@ -330,7 +331,7 @@ def build_custom(dag):
 
         from create_output_fits import create_output_files_transient_ext_tsmap
         create_output_files_transient_ext_tsmap(config_path,lib_dir,time_tot_start,time_tot_stop)
-
+    
     #######################################
     #  save transient fits files
     def transient_fits_save_scan_cnn(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
@@ -341,7 +342,7 @@ def build_custom(dag):
 
         from create_output_fits import create_output_files_transient_scan_cnn
         create_output_files_transient_scan_cnn(config_path,lib_dir,time_tot_start,time_tot_stop)
-
+    
     #######################################
     #  save transient fits files
     def transient_fits_save_ext_cnn(config_path: str, lib_dir: str,time_tot_start: int,time_tot_stop: int):
@@ -381,7 +382,6 @@ def build_custom(dag):
     join = EmptyOperator(task_id="join")
     join2 = EmptyOperator(task_id="join2")
     join3 = EmptyOperator(task_id="join3")
-
 
     #######################################
     # Task groups definition

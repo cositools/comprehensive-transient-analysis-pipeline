@@ -85,11 +85,15 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
     signalMap_3D_tmp = torch.zeros((numberEventstest,resolutionImage,resolutionImage,resolutionImage,int(binNumTime)))
     modelMap_3D_tmp = torch.zeros((numberEventstest,resolutionImage,resolutionImage,resolutionImage,int(binNumTime)))
 
-    max_loss=0
+    max_loss=-1
     max_loss_time=-1
     time_detection_first=-1
     time_detection_last=-1
-
+    detection_first_tensor=torch.empty(0)
+    detection_last_tensor=torch.empty(0)
+    detection_max_tensor=torch.empty(0)
+    detection_max_loss_tensor=torch.empty(0)
+    
     print(binNumTime,' time bins')
     for t in range(0,binNumTime):
         image_for_input = imagePlotX_Z_t_test[:,:,:,:,int(t)]*(1./float(binning_time))
@@ -102,61 +106,83 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
         lossMap_3D_tmp[0:1,:,:,:,int(t)] += (outClone - imageClone)**2
         signalMap_3D_tmp[0:1,:,:,:,int(t)] += imageClone
         modelMap_3D_tmp[0:1,:,:,:,int(t)] += outClone
+
         if lossPlot>threshold_loss:
-            time_detection_last=t
             if time_detection_first==-1:
                 time_detection_first=t
-
-        if lossPlot>max_loss:
-            max_loss=lossPlot
-            max_loss_time = int(t)
+                detection_first_tensor=torch.cat([detection_first_tensor,torch.tensor([time_detection_first])])
+            else:
+                if lossPlot>max_loss:
+                    max_loss=lossPlot
+                    max_loss_time = int(t)
+        else:
+            if time_detection_first!=-1:
+                time_detection_last=t
+                detection_last_tensor=torch.cat([detection_last_tensor,torch.tensor([time_detection_last])])
+                detection_max_tensor=torch.cat([detection_max_tensor,torch.tensor([max_loss_time])])
+                detection_max_loss_tensor=torch.cat([detection_max_loss_tensor,torch.tensor([max_loss])])
+                
+            time_detection_first=-1
+            time_detection_last=-1
+            max_loss=-1
+            max_loss_time=-1
+            
         print('done time ',t)
 
-    # save the timing of the transient
-    fout_trigg= open(directory_output+out_file,'w')
-    if time_detection_first>=0:
-        transientstart=int(t_scan_start_source)+time_detection_first*binning_time
-        transientstop=int(t_scan_start_source)+time_detection_last*binning_time
-        maximum_time=int(t_scan_start_source)+max_loss_time*binning_time
-        print('t_start, t_max, t_stop ',transientstart,maximum_time,transientstop,file=fout_trigg)
-        print('max_loss ',float(max_loss),file=fout_trigg)
-    fout_trigg.close()
-
-    print('NumBinsTime ######################################### ',binNumTime,max_loss_time,plotting_window)
-    skymaptoplot = torch.t(lossMap_3D_tmp[0,:,:,0:10,int(max_loss_time-plotting_window):int(max_loss_time+plotting_window)].sum(dim=3).sum(dim=2))
-    ori = load_ori(str(ori_file2))
-    tmiddle=t_scan_start_source+max_loss_time*binning_time
-    m = HealpixMap(nside = 8, coordsys=SpacecraftFrame( attitude = ori.interp_attitude(Time(tmiddle, format='unix')   )))
-
-    for i in range(skymaptoplot.shape[0]):
-        for ii in range(skymaptoplot.shape[1]):
-            ang1=np.deg2rad(float(ii*(180. / resolutionImage))+1e-4)
-            ang2=np.deg2rad(float(i*(360. / resolutionImage))+1e-4)
-            m[m.ang2pix(ang1, ang2)]+=skymaptoplot[i][ii]
-
-    plt.figure(figsize=(16.03, 10.41) ) 
-    plt.plot(frameNum,lossTensor)
-    plt.title('Anomaly detection - Loss curve')
-    plt.xlabel("Frame number")
-    plt.ylabel('Loss curve')
-    plt.savefig(directory_output+'loss_curve.png')
+    for n_det in range(detection_last_tensor.shape[0]):
+        name_file_tmp = (directory_output+out_file).replace(".txt","_scan_"+str(n_det)+".txt")
     
-    plt.figure(figsize=(16.03, 10.41) ) 
-    plt.imshow(skymaptoplot.detach().numpy())
-    plt.gca().invert_yaxis() 
-    plt.title('LossMap - example; Test set')
-    plt.xlabel('Bin X')
-    plt.ylabel('Bin Y')
-    plt.colorbar()
-    plt.savefig(directory_output+'imageLoss_2DPLot.png')
+        # save the timing of the transient
+        fout_trigg= open(name_file_tmp,'w')
+        if detection_first_tensor[n_det]>=0:
+            transientstart=int(t_scan_start_source)+int(detection_first_tensor[n_det])*binning_time
+            transientstop=int(t_scan_start_source)+int(detection_last_tensor[n_det])*binning_time
+            maximum_time=int(t_scan_start_source)+int(detection_max_tensor[n_det])*binning_time
+            print('t_start, t_max, t_stop ',transientstart,maximum_time,transientstop,file=fout_trigg)
+            print('max_loss ',float(detection_max_loss_tensor[n_det]),file=fout_trigg)
+        fout_trigg.close()
 
-    fig,ax = plt.subplots(subplot_kw = {'projection':'mollview', 'coord':'G'})
-    m.plot(ax=ax,vmin=0)
-    if show_true_position==True:
-        ax.scatter(true_l, true_b, marker='*', color='red', s=50, zorder=5, transform=ax.get_transform('world'))
+        first_time=detection_first_tensor[n_det]
+        last_time=detection_last_tensor[n_det]
+        max_time=detection_max_tensor[n_det]
+
+        print('NumBinsTime ######################################### ',first_time,max_time,last_time)
+        
+        skymaptoplot = torch.t(lossMap_3D_tmp[0,:,:,0:10,int(max_time-plotting_window):int(max_time+plotting_window)].sum(dim=3).sum(dim=2))
+        ori = load_ori(str(ori_file2))
+        tmiddle=t_scan_start_source+max_time*binning_time
+        m = HealpixMap(nside = 8, coordsys=SpacecraftFrame( attitude = ori.interp_attitude(Time(tmiddle, format='unix')   )))
+
+        for i in range(skymaptoplot.shape[0]):
+            for ii in range(skymaptoplot.shape[1]):
+                ang1=np.deg2rad(float(ii*(180. / resolutionImage))+1e-4)
+                ang2=np.deg2rad(float(i*(360. / resolutionImage))+1e-4)
+                m[m.ang2pix(ang1, ang2)]+=skymaptoplot[i][ii]
+
+        plt.figure(figsize=(16.03, 10.41) ) 
+        plt.plot(frameNum,lossTensor)
+        plt.vlines(x=first_time,ymin=0,ymax=0.1,colors='red',label='start transient '+str(n_det))
+        plt.vlines(x=last_time,ymin=0,ymax=0.1,colors='red',label='stop transient '+str(n_det))
+        plt.title('Anomaly detection - Loss curve')
+        plt.xlabel("Frame number")
+        plt.ylabel('Loss curve')
+        plt.savefig(directory_output+'loss_curve_scan_'+str(n_det)+'.png')
     
-    plt.savefig(directory_output+'imageLoss_GalCoord_rot.png')
+        plt.figure(figsize=(16.03, 10.41) ) 
+        plt.imshow(skymaptoplot.detach().numpy())
+        plt.gca().invert_yaxis() 
+        plt.title('LossMap - example; Test set')
+        plt.xlabel('Bin X')
+        plt.ylabel('Bin Y')
+        plt.colorbar()
+        plt.savefig(directory_output+'imageLoss_2DPLot_scan_'+str(n_det)+'.png')
 
+        fig,ax = plt.subplots(subplot_kw = {'projection':'mollview', 'coord':'G'})
+        m.plot(ax=ax,vmin=0)
+        if show_true_position==True:
+            ax.scatter(true_l, true_b, marker='*', color='red', s=50, zorder=5, transform=ax.get_transform('world'))
+    
+        plt.savefig(directory_output+'imageLoss_GalCoord_rot_scan_'+str(n_det)+'.png')
 
 def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import cosipy

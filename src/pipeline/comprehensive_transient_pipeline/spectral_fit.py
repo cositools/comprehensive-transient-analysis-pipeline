@@ -17,7 +17,7 @@ def execute_threemlfit(cosipy_yaml_input,lib_dir,fitmodel,scanvar,CNNinput,time_
     from cosipy.pipeline.task.task import cosi_threemlfit
     import sys
     sys.path.append(lib_dir)
-    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,format_override_val,read_trigger_content_multiple_yaml,read_cosi_CNN_detect,read_cosi_AD_detect
+    from common_utilities import read_cosi_ts_detect,read_base_pipeline_params,format_override_val,read_trigger_content_multiple_yaml,read_cosi_CNN_detect,read_cosi_AD_detect,list_and_sort_files
     from PIL import Image, ImageDraw, ImageFont
     from threeML import JointLikelihood,DataList,XYLike,Model,PointSource,Constant
     import numpy as np
@@ -47,26 +47,29 @@ def execute_threemlfit(cosipy_yaml_input,lib_dir,fitmodel,scanvar,CNNinput,time_
     
     if CNNinput==1:
         if scanvar==1:
-            measured_CNN_l,measured_CNN_b,maxumumCTS_CNN,tmax_CNN=read_cosi_CNN_detect(directory_output+'timescan/'+'output_cnn.txt')
-            t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(directory_output+'output_anomaly.txt')
-            var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,modelname = format_override_val(fitmodel,measured_CNN_l,measured_CNN_b,10.)
-        
-            img = Image.new("RGBA",size=(1000,1000),color=(255,255,255,255))
-            txt = Image.new("RGBA",size=(1000,1000),)
-            font = ImageFont.truetype("DejaVuSans.ttf", 40)
-            draw = ImageDraw.Draw(txt)
+            fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+            fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+            for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
+                measured_CNN_l,measured_CNN_b,maxumumCTS_CNN,tmax_CNN=read_cosi_CNN_detect(nome_cnn)
+                t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(nome_ad)
+                var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,modelname = format_override_val(fitmodel,measured_CNN_l,measured_CNN_b,10.)
                 
-            args=['--config',cosipy_yaml_input, '--config_group', 'threemlfit_'+modelname,'--override',var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,'--overwrite', '--suffix','CNN_'+modelname+'_'+str(t_loss_start),'--output-dir',directory_output+'timescan/','--tstart',str(t_loss_start),'--tstop',str(t_loss_stop)]
+                img = Image.new("RGBA",size=(1000,1000),color=(255,255,255,255))
+                txt = Image.new("RGBA",size=(1000,1000),)
+                font = ImageFont.truetype("DejaVuSans.ttf", 40)
+                draw = ImageDraw.Draw(txt)
+                
+                args=['--config',cosipy_yaml_input, '--config_group', 'threemlfit_'+modelname,'--override',var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,'--overwrite', '--suffix','CNN_'+modelname+'_'+str(t_loss_start),'--output-dir',directory_output+'timescan/','--tstart',str(t_loss_start),'--tstop',str(t_loss_stop)]
             
-            # first fill with crash message...
-            draw.text((100, 400),"SPECTRAL FIT CRASHED!" ,font=font,fill=(0, 0, 0, 255))
-            draw.text((100, 500),"Time "+str(t_loss_start)+' s; model= '+str(modelname)+' CNN',font=font,fill=(0, 0, 0, 255))
-            out = Image.alpha_composite(img, txt)
-            out.save(str(directory_output)+"timescan/"+"raw_spectrum_CNN_"+str(modelname)+"_"+str(t_loss_start)+".png")
+                # first fill with crash message...
+                draw.text((100, 400),"SPECTRAL FIT CRASHED!" ,font=font,fill=(0, 0, 0, 255))
+                draw.text((100, 500),"Time "+str(t_loss_start)+' s; model= '+str(modelname)+' CNN',font=font,fill=(0, 0, 0, 255))
+                out = Image.alpha_composite(img, txt)
+                out.save(str(directory_output)+"timescan/"+"raw_spectrum_CNN_"+str(modelname)+"_"+str(t_loss_start)+".png")
             
-            # then in case overwrite...
-            print("READY cosi_threemlfit "+modelname)
-            cosi_threemlfit(argv=args)
+                # then in case overwrite...
+                print("READY cosi_threemlfit "+modelname)
+                cosi_threemlfit(argv=args)
         else:
             for n_t in range(externalTrigger_start.size(0)):
                 t_init=externalTrigger_start[n_t]
