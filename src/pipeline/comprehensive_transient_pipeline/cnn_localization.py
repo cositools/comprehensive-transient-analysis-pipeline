@@ -59,17 +59,17 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         t_scan_start_source=time_tot_start
         t_scan_stop_source=time_tot_stop
         print('Using data full range ',t_scan_start_source,t_scan_stop_source)
-    
+
+    full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
+        
     full_config3 = Configurator.open(cnn_config)
     input_file_name = full_config3["input_file"]
     model_file = full_config3["model_file"]
     resolutionImage = full_config3["resolution_angle"]
     plotting_window =  full_config3["plotting_window"]
     stepinterval = full_config3["step_interval"]
-    out_file = full_config3["file_out"]
-
-    full_config2 = Configurator.open(anomaly_config)
-    out_file_AD = full_config2["file_out"]
+    out_file_cnn = full_config3["file_out"]
 
     fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
     file_num=0
@@ -173,7 +173,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         )
         plt.savefig(directory_output+'timescan/'+'CNNSignal_'+str(file_num)+'.png')
 
-        out_file_tmp = out_file.replace(".txt","_"+str(file_num)+".txt")
+        out_file_tmp = out_file_cnn+"_"+str(file_num)+".txt"
         file_CNN_save = open(directory_output+'timescan/'+out_file_tmp,'w')
         print('l= ',coordin_new.l.value*u.deg,' b= ',coordin_new.b.value*u.deg,file=file_CNN_save)
         print('tmax= ',int(t_scan_start_source)+int(diffstart),' max= ', float(lightCurveMax),file=file_CNN_save)
@@ -228,17 +228,17 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         t_scan_stop_source=time_tot_stop
         print('Using data full range ',t_scan_start_source,t_scan_stop_source)
 
-    full_config2 = Configurator.open(cnn_config)
-    input_file_name = full_config2["input_file"]
-    model_file = full_config2["model_file"]
-    resolutionImage = full_config2["resolution_angle"]
-    plotting_window =  full_config2["plotting_window"]
-    stepinterval = full_config2["step_interval"]
-    out_file = full_config2["file_out"]
+    full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
 
-    full_config3 = Configurator.open(anomaly_config)
-    out_file_AD = full_config3["file_out"]
-
+    full_config3 = Configurator.open(cnn_config)
+    input_file_name = full_config3["input_file"]
+    model_file = full_config3["model_file"]
+    resolutionImage = full_config3["resolution_angle"]
+    plotting_window =  full_config3["plotting_window"]
+    stepinterval = full_config3["step_interval"]
+    out_file_cnn = full_config3["file_out"]
+    
     model = CNN3D()
     state = torch.load(lib_dir+model_file)
     model.load_state_dict(state)
@@ -365,7 +365,7 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     
         plt.savefig(directory_output+'CNNSignal_ext'+str(n_t)+'.png')
 
-        file_CNN_save = open(directory_output+out_file.replace(".txt","_ext_"+str(n_t)+".txt"),'w')
+        file_CNN_save = open(directory_output+out_file_cnn+"_ext_"+str(n_t)+".txt",'w')
         print('l= ',coordin_new.l.value*u.deg,' b= ',coordin_new.b.value*u.deg,file=file_CNN_save)
         print('tmax= ',int(t_init)+int(diffstart),' max= ', float(lightCurveMax),file=file_CNN_save)
         file_CNN_save.close()

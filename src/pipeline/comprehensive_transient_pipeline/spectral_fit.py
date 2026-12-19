@@ -43,7 +43,6 @@ def execute_threemlfit(cosipy_yaml_input,lib_dir,fitmodel,scanvar,CNNinput,time_
     full_config3 = Configurator.open(cnn_config)
     out_file_cnn = full_config3["file_out"]
 
-    
     if t_range_type=="full":
         t_scan_start_source=time_tot_start
         t_scan_stop_source=time_tot_stop
@@ -57,7 +56,7 @@ def execute_threemlfit(cosipy_yaml_input,lib_dir,fitmodel,scanvar,CNNinput,time_
     if CNNinput==1:
         if scanvar==1:
             fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
-            fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+            fileList_cnn = list_and_sort_files(directory_output+'timescan/',out_file_cnn,'.txt')
             for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
                 measured_CNN_l,measured_CNN_b,maxumumCTS_CNN,tmax_CNN=read_cosi_CNN_detect(nome_cnn)
                 t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(nome_ad)
@@ -86,7 +85,7 @@ def execute_threemlfit(cosipy_yaml_input,lib_dir,fitmodel,scanvar,CNNinput,time_
                 array_range_start=torch.cat([array_range_start,torch.tensor([t_init])])
                 array_range_stop=torch.cat([array_range_stop,torch.tensor([t_stop])])
                 
-                measured_CNN_l,measured_CNN_b,maxumumCTS_CNN,tmax_CNN=read_cosi_CNN_detect(directory_output+'output_cnn_ext_'+str(n_t)+'.txt')
+                measured_CNN_l,measured_CNN_b,maxumumCTS_CNN,tmax_CNN=read_cosi_CNN_detect(directory_output+out_file_cnn+'_ext_'+str(n_t)+'.txt')
                 t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(directory_output+out_file_AD+'_ext_'+str(n_t)+'.txt')
                 var_override1,var_override2,var_override3,var_override4,var_override5,var_override6,var_override7,var_override8,modelname = format_override_val(fitmodel,measured_CNN_l,measured_CNN_b,10.)
 

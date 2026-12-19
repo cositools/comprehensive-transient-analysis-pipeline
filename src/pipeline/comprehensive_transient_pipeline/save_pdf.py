@@ -32,13 +32,17 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
     threshold_TS=full_config["general_pipeline_config"]["ts_threshold"]
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
+    cnn_config =full_config["general_pipeline_config"]["cnn_config"]
 
     full_config2 = Configurator.open(anomaly_config)
     input_file_name = full_config2["input_file"]
     model_file = full_config2["model_file"]
     resolutionImage = full_config2["resolution_angle"]
     out_file_AD = full_config2["file_out"]
-    
+
+    full_config3 = Configurator.open(cnn_config)
+    out_file_cnn = full_config3["file_out"]
+
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
     # read max TS on single scan intervals 

@@ -37,6 +37,10 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     threshold_loss = full_config2["loss_threshold"]
     out_file_AD = full_config2["file_out"]
 
+    cnn_config =full_config["general_pipeline_config"]["cnn_config"]
+    full_config3 = Configurator.open(cnn_config)
+    out_file_cnn = full_config3["file_out"]
+
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
     nameFiles_TS = []
@@ -48,7 +52,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     
     ## Anomaly detection trigger; Scan
     fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
-    fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+    fileList_cnn = list_and_sort_files(directory_output+'timescan/',out_file_cnn,'.txt')
     start_AD_list = []
     stop_AD_list = []
     max_AD_list=[]
@@ -65,7 +69,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
 
     ## Anomaly detection trigger; External
     fileList_AD2 = list_and_sort_files(directory_output,out_file_AD+'_ext_','.txt')
-    fileList_cnn2 = list_and_sort_files(directory_output,'output_cnn_','.txt')
+    fileList_cnn2 = list_and_sort_files(directory_output,out_file_cnn,'.txt')
     start_AD_list2 = []
     stop_AD_list2 = []
     max_AD_list2=[]
@@ -195,7 +199,11 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     full_config2 = Configurator.open(anomaly_config)
     out_file_AD = full_config2["file_out"]
     threshold_loss = full_config2["loss_threshold"]
-    
+
+    cnn_config =full_config["general_pipeline_config"]["cnn_config"]
+    full_config3 = Configurator.open(cnn_config)
+    out_file_cnn = full_config3["file_out"]
+
     nameFiles_TS = []
     trigger_TS = []
     trigger_l = []
@@ -215,7 +223,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     if input_method=="scan_cnn":
         ## Anomaly detection trigger
         fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
-        fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
+        fileList_cnn = list_and_sort_files(directory_output+'timescan/',out_file_cnn,'.txt')
         for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
             AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
             CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(nome_cnn)
@@ -236,7 +244,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
                 
             elif input_method=="ext_cnn":
                 AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+out_file_AD+'_ext_'+str(numext)+'.txt')
-                CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn_ext_'+str(numext)+'.txt')
+                CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+out_file_cnn+'_ext_'+str(numext)+'.txt')
                 if AD_maximumloss>threshold_loss:
                     produce_alert_json(directory_output+'gcn.notices.cosi.ext_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
                 
@@ -267,6 +275,10 @@ def cleanup_and_format(cosipy_yaml_input,lib_dir):
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
     full_config2 = Configurator.open(anomaly_config)
     out_file_AD = full_config2["file_out"]
+
+    cnn_config =full_config["general_pipeline_config"]["cnn_config"]
+    full_config3 = Configurator.open(cnn_config)
+    out_file_cnn = full_config3["file_out"]
     
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
@@ -295,7 +307,7 @@ def cleanup_and_format(cosipy_yaml_input,lib_dir):
     subprocess.run('mv ' + fileName_toClean + ' '+directory_output+'../../previous/products/',shell=True)
     fileName_toClean = directory_output+out_file_AD+"*.txt"
     subprocess.run('mv ' + fileName_toClean + ' '+directory_output+'../../previous/products/',shell=True)
-    fileName_toClean = directory_output+"output_cnn.txt"
+    fileName_toClean = directory_output+out_file_cnn+"*.txt"
     subprocess.run('mv ' + fileName_toClean + ' '+directory_output+'../../previous/products/',shell=True)
     
 
