@@ -130,7 +130,7 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
         print('done time ',t)
 
     for n_det in range(detection_last_tensor.shape[0]):
-        name_file_tmp = (directory_output+out_file).replace(".txt","_scan_"+str(n_det)+".txt")
+        name_file_tmp = (directory_output+out_file)+"_scan_"+str(n_det)+".txt"
     
         # save the timing of the transient
         fout_trigg= open(name_file_tmp,'w')
@@ -303,7 +303,7 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
                 print('done time ',t)
         
         # save the timing of the transient
-        out_file_ext=out_file.replace(".txt","_ext_"+str(n_t)+".txt")
+        out_file_ext=out_file+"_ext_"+str(n_t)+".txt"
         fout_trigg= open(directory_output+out_file_ext,'w')
         if time_detection_first>=0:
             transientstart=int(t_init)+time_detection_first*binning_time

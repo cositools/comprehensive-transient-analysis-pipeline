@@ -95,9 +95,10 @@ def create_output_files_transient_scan_cnn(cosipy_yaml_input,lib_dir,time_tot_st
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
 
     full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
     threshold_loss = full_config2["loss_threshold"]
 
-    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
     fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
     for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
         AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
@@ -128,6 +129,7 @@ def create_output_files_transient_ext_cnn(cosipy_yaml_input,lib_dir,time_tot_sta
     
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
     full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
     threshold_loss = full_config2["loss_threshold"]
 
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
@@ -135,7 +137,7 @@ def create_output_files_transient_ext_cnn(cosipy_yaml_input,lib_dir,time_tot_sta
         time_start=str(int(externalTrigger_start[i]))
         time_stop=str(int(externalTrigger_stop[i]))
 
-        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly_ext_'+str(i)+'.txt')
+        AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+out_file_AD+'_ext_'+str(i)+'.txt')
         CNN_measured_l,CNN_measured_b,CNN_maxumumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn_ext_'+str(i)+'.txt')
 
         if AD_maximumloss>float(threshold_loss):

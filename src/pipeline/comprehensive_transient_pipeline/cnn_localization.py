@@ -60,18 +60,18 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
         t_scan_stop_source=time_tot_stop
         print('Using data full range ',t_scan_start_source,t_scan_stop_source)
     
-    full_config2 = Configurator.open(cnn_config)
-    input_file_name = full_config2["input_file"]
-    model_file = full_config2["model_file"]
-    resolutionImage = full_config2["resolution_angle"]
-    plotting_window =  full_config2["plotting_window"]
-    stepinterval = full_config2["step_interval"]
-    out_file = full_config2["file_out"]
+    full_config3 = Configurator.open(cnn_config)
+    input_file_name = full_config3["input_file"]
+    model_file = full_config3["model_file"]
+    resolutionImage = full_config3["resolution_angle"]
+    plotting_window =  full_config3["plotting_window"]
+    stepinterval = full_config3["step_interval"]
+    out_file = full_config3["file_out"]
 
-    full_config3 = Configurator.open(anomaly_config)
-    out_file_AD = full_config3["file_out"]
+    full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
 
-    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
     file_num=0
     for name_tmp in fileList_AD:
         t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(name_tmp)
@@ -290,8 +290,8 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
                 lightCurveMax=lightCurveVal
                 tmax=t
         
-        out_tmp=directory_output+out_file_AD
-        t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(out_tmp.replace(".txt","_ext_"+str(n_t)+".txt"))
+        out_tmp=directory_output+out_file_AD+"_ext_"+str(n_t)+".txt"
+        t_loss_start,t_loss_max,t_loss_stop,loss_max=read_cosi_AD_detect(out_tmp)
         diffstart=(t_loss_max-t_init)/binning_time
         if diffstart<0: diffstart=0
         if diffstart>=binNumTime_new: diffstart=binNumTime_new-1

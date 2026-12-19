@@ -37,7 +37,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     input_file_name = full_config2["input_file"]
     model_file = full_config2["model_file"]
     resolutionImage = full_config2["resolution_angle"]
-    out_file = full_config2["file_out"]
+    out_file_AD = full_config2["file_out"]
     
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
@@ -114,7 +114,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
 
     ## read anomaly detection trigg
     # Add anomaly detection info to output
-    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
     num_file=0
     
     # scan CNN trigger

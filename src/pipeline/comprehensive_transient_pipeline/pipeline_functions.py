@@ -31,9 +31,11 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     directory_output =full_config["general_pipeline_config"]["directory_output"]
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
     threshold_TS=full_config["general_pipeline_config"]["ts_threshold"]
+    
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
     full_config2 = Configurator.open(anomaly_config)
     threshold_loss = full_config2["loss_threshold"]
+    out_file_AD = full_config2["file_out"]
 
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
@@ -45,7 +47,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
     nameFiles_TS_sorted=list_and_sort_files(directory_output+'timescan/','tsdetect','.txt')
     
     ## Anomaly detection trigger; Scan
-    fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+    fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
     fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
     start_AD_list = []
     stop_AD_list = []
@@ -62,7 +64,7 @@ def prepare_alert_external(cosipy_yaml_input,lib_dir):
         cnn_b_list.append(CNN_measured_b)
 
     ## Anomaly detection trigger; External
-    fileList_AD2 = list_and_sort_files(directory_output,'output_anomaly_ext_','.txt')
+    fileList_AD2 = list_and_sort_files(directory_output,out_file_AD+'_ext_','.txt')
     fileList_cnn2 = list_and_sort_files(directory_output,'output_cnn_','.txt')
     start_AD_list2 = []
     stop_AD_list2 = []
@@ -188,8 +190,10 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     directory_output =full_config["general_pipeline_config"]["directory_output"]
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
     threshold_TS=full_config["general_pipeline_config"]["ts_threshold"]
+    
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
     full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
     threshold_loss = full_config2["loss_threshold"]
     
     nameFiles_TS = []
@@ -210,7 +214,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
     
     if input_method=="scan_cnn":
         ## Anomaly detection trigger
-        fileList_AD = list_and_sort_files(directory_output,'output_anomaly_scan_','.txt')
+        fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
         fileList_cnn = list_and_sort_files(directory_output+'timescan/','output_cnn_','.txt')
         for nome_ad, nome_cnn in zip(fileList_AD,fileList_cnn):
             AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(nome_ad)
@@ -231,7 +235,7 @@ def prepare_alert_quick_response(cosipy_yaml_input,lib_dir,input_method):
                     produce_alert_json(directory_output+'gcn.notices.cosi.ext_ts_'+str(int(time_start))+'.json',time_start,input_method,measured_l,measured_b)
                 
             elif input_method=="ext_cnn":
-                AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+'output_anomaly_ext_'+str(numext)+'.txt')
+                AD_tstart,AD_tmax,AD_tstop,AD_maximumloss=read_cosi_AD_detect(directory_output+out_file_AD+'_ext_'+str(numext)+'.txt')
                 CNN_measured_l,CNN_measured_b,CNN_maximumCTS,CNN_tmax=read_cosi_CNN_detect(directory_output+'output_cnn_ext_'+str(numext)+'.txt')
                 if AD_maximumloss>threshold_loss:
                     produce_alert_json(directory_output+'gcn.notices.cosi.ext_CNN_'+str(int(CNN_tmax))+'.json',CNN_tmax,input_method,CNN_measured_l,CNN_measured_b)
@@ -259,6 +263,10 @@ def cleanup_and_format(cosipy_yaml_input,lib_dir):
     directory_output_trigg =full_config["general_pipeline_config"]["directory_output_trigg"]
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
     threshold_TS=full_config["general_pipeline_config"]["ts_threshold"]
+
+    anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
+    full_config2 = Configurator.open(anomaly_config)
+    out_file_AD = full_config2["file_out"]
     
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
@@ -285,7 +293,7 @@ def cleanup_and_format(cosipy_yaml_input,lib_dir):
 
     fileName_toClean = directory_output+"cosi-tsdetect_*.txt"
     subprocess.run('mv ' + fileName_toClean + ' '+directory_output+'../../previous/products/',shell=True)
-    fileName_toClean = directory_output+"output_anomaly.txt"
+    fileName_toClean = directory_output+out_file_AD+"*.txt"
     subprocess.run('mv ' + fileName_toClean + ' '+directory_output+'../../previous/products/',shell=True)
     fileName_toClean = directory_output+"output_cnn.txt"
     subprocess.run('mv ' + fileName_toClean + ' '+directory_output+'../../previous/products/',shell=True)
@@ -300,9 +308,7 @@ def define_day_config(cosipy_yaml_input,lib_dir,dir_mon):
     from yayc import Configurator
     full_config = Configurator.open(cosipy_yaml_input)
     trigger_list=full_config["general_pipeline_config"]["external_trigger_list"]
-    anomaly_config_file = full_config["general_pipeline_config"]["anomaly_config"]
-    cnn_config_file =  full_config["general_pipeline_config"]["cnn_config"]
-
+    
     save_path=""
     save_path2=""
     with open(cosipy_yaml_input) as stream:
