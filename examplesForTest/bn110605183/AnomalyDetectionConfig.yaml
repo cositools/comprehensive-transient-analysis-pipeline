@@ -16,3 +16,9 @@ file_out:
   output_anomaly
 step_interval:
   20
+loss_file_curve_name:
+  loss_curve
+loss_file_2d_name:
+  imageLoss_2DPLot
+loss_file_projected_name:
+  imageLoss_GalCoord_rot

@@ -64,6 +64,10 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
     threshold_loss = full_config2["loss_threshold"]
     out_file = full_config2["file_out"]
     
+    loss_file_curve_name = full_config2["loss_file_curve_name"]
+    loss_file_2d_name = full_config2["loss_file_2d_name"]
+    loss_file_projected_name = full_config2["loss_file_projected_name"]
+    
     numberEventstest=1
     t0_test=0
     
@@ -166,7 +170,7 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
         plt.title('Anomaly detection - Loss curve')
         plt.xlabel("Frame number")
         plt.ylabel('Loss curve')
-        plt.savefig(directory_output+'loss_curve_scan_'+str(n_det)+'.png')
+        plt.savefig(directory_output+loss_file_curve_name+'_scan_'+str(n_det)+'.png')
     
         plt.figure(figsize=(16.03, 10.41) ) 
         plt.imshow(skymaptoplot.detach().numpy())
@@ -175,14 +179,14 @@ def anomaly_detection_autoencoder(cosipy_yaml_input,lib_dir,time_tot_start,time_
         plt.xlabel('Bin X')
         plt.ylabel('Bin Y')
         plt.colorbar()
-        plt.savefig(directory_output+'imageLoss_2DPLot_scan_'+str(n_det)+'.png')
+        plt.savefig(directory_output+loss_file_2d_name+'_scan_'+str(n_det)+'.png')
 
         fig,ax = plt.subplots(subplot_kw = {'projection':'mollview', 'coord':'G'})
         m.plot(ax=ax,vmin=0)
         if show_true_position==True:
             ax.scatter(true_l, true_b, marker='*', color='red', s=50, zorder=5, transform=ax.get_transform('world'))
     
-        plt.savefig(directory_output+'imageLoss_GalCoord_rot_scan_'+str(n_det)+'.png')
+        plt.savefig(directory_output+loss_file_projected_name+'_scan_'+str(n_det)+'.png')
 
 def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     import cosipy
@@ -234,6 +238,10 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
     threshold_loss = full_config2["loss_threshold"]
     out_file = full_config2["file_out"]
 
+    loss_file_curve_name = full_config2["loss_file_curve_name"]
+    loss_file_2d_name = full_config2["loss_file_2d_name"]
+    loss_file_projected_name = full_config2["loss_file_projected_name"]
+    
     criterion = nn.CrossEntropyLoss()
     
     numberEventstest=1
@@ -335,7 +343,7 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
         plt.title('Anomaly detection - Loss curve')
         plt.xlabel("Frame number")
         plt.ylabel('Loss curve')
-        plt.savefig(directory_output+'loss_curve_ext'+str(n_t)+'.png')
+        plt.savefig(directory_output+loss_file_curve_name+'_ext'+str(n_t)+'.png')
     
         plt.figure(figsize=(16.03, 10.41) ) 
         plt.imshow(skymaptoplot.detach().numpy())
@@ -344,10 +352,10 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
         plt.xlabel('Bin X')
         plt.ylabel('Bin Y')
         plt.colorbar()
-        plt.savefig(directory_output+'imageLoss_2DPLot_ext'+str(n_t)+'.png')
+        plt.savefig(directory_output+loss_file_2d_name+'_ext'+str(n_t)+'.png')
         
         fig,ax = plt.subplots(subplot_kw = {'projection':'mollview', 'coord':'G'})
         m.plot(ax=ax,vmin=0)
         if show_true_position==True:
             ax.scatter(true_l, true_b, marker='*', color='red', s=50, zorder=5, transform=ax.get_transform('world'))
-        plt.savefig(directory_output+'imageLoss_GalCoord_rot_'+str(n_t)+'.png')
+        plt.savefig(directory_output+loss_file_projected_name+'_'+str(n_t)+'.png')
