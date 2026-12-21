@@ -39,9 +39,12 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     model_file = full_config2["model_file"]
     resolutionImage = full_config2["resolution_angle"]
     out_file_AD = full_config2["file_out"]
+    loss_file_curve_name = full_config2["loss_file_curve_name"]
+    loss_file_projected_name = full_config2["loss_file_projected_name"]
 
     full_config3 = Configurator.open(cnn_config)
     out_file_cnn = full_config3["file_out"]
+    out_file_image_cnn = full_config3["out_file_image_cnn"]
 
     externalTrigger_start,externalTrigger_stop,flag_trigger = read_trigger_content_multiple_yaml(lib_dir,trigger_list)
     
@@ -137,7 +140,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
                 stopAnomaly=int(line_anomaly[5])
 
                 font_anomaly = ImageFont.truetype("DejaVuSans.ttf", 20)
-                img_anomaly = Image.open(directory_output+'loss_curve_scan_'+str(num_file)+'.png')
+                img_anomaly = Image.open(directory_output+loss_file_curve_name+'_scan_'+str(num_file)+'.png')
                 txt_anomaly = Image.new("RGBA", img_anomaly.size)
                 draw_anomaly = ImageDraw.Draw(txt_anomaly)
                 if startAnomaly>0:
@@ -150,7 +153,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
                 out_anomaly=out_anomaly.resize(imgsize)
                 pages.append(out_anomaly.convert("RGB"))
                 
-        img_anomaly4 = Image.open(directory_output+'imageLoss_GalCoord_rot_scan_'+str(num_file)+'.png')
+        img_anomaly4 = Image.open(directory_output+loss_file_projected_name+'_scan_'+str(num_file)+'.png')
         txt_anomaly4 = Image.new("RGBA", img_anomaly4.size)
         out_anomaly4 = Image.alpha_composite(img_anomaly4, txt_anomaly4)
         draw_anomaly4 = ImageDraw.Draw(txt_anomaly4)
@@ -161,7 +164,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
         out_anomaly4=out_anomaly4.resize(imgsize)
         pages.append(out_anomaly4.convert("RGB"))
 
-        img_anomaly5 = Image.open(directory_output+'timescan/'+'CNNSignal_'+str(num_file)+'.png')
+        img_anomaly5 = Image.open(directory_output+'timescan/'+out_file_image_cnn+'_'+str(num_file)+'.png')
         txt_anomaly5 = Image.new("RGBA", img_anomaly5.size)
         out_anomaly5 = Image.alpha_composite(img_anomaly5, txt_anomaly5)
         draw_anomaly5 = ImageDraw.Draw(txt_anomaly5)
@@ -176,7 +179,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
     font22 = ImageFont.truetype("DejaVuSans.ttf", 13)
     font_anomaly_2 = ImageFont.truetype("DejaVuSans.ttf", 15)
     for t in range(len(externalTrigger_start)):
-        img_anomaly_ext = Image.open(directory_output+'imageLoss_GalCoord_rot_'+str(int(t))+'.png')
+        img_anomaly_ext = Image.open(directory_output+loss_file_projected_name+'_ext_'+str(int(t))+'.png')
         txt_anomaly_ext = Image.new("RGBA", img_anomaly_ext.size)
         out_anomaly_ext = Image.alpha_composite(img_anomaly_ext, txt_anomaly_ext)
         draw_anomaly_ext = ImageDraw.Draw(txt_anomaly_ext)
@@ -188,7 +191,7 @@ def build_pdf_file(cosipy_yaml_input,lib_dir):
         pages.append(out_anomaly_ext.convert("RGB"))
 
     for t in range(len(externalTrigger_start)):
-        img_anomaly_ext2 = Image.open(directory_output+'CNNSignal_ext'+str(int(t))+'.png')
+        img_anomaly_ext2 = Image.open(directory_output+out_file_image_cnn+'_ext'+str(int(t))+'.png')
         txt_anomaly_ext2 = Image.new("RGBA", img_anomaly_ext2.size)
         out_anomaly_ext2 = Image.alpha_composite(img_anomaly_ext2, txt_anomaly_ext2)
         draw_anomaly_ext2 = ImageDraw.Draw(txt_anomaly_ext2)

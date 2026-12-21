@@ -358,4 +358,4 @@ def anomaly_detection_autoencoder_ext(cosipy_yaml_input,lib_dir,time_tot_start,t
         m.plot(ax=ax,vmin=0)
         if show_true_position==True:
             ax.scatter(true_l, true_b, marker='*', color='red', s=50, zorder=5, transform=ax.get_transform('world'))
-        plt.savefig(directory_output+loss_file_projected_name+'_'+str(n_t)+'.png')
+        plt.savefig(directory_output+loss_file_projected_name+'_ext_'+str(n_t)+'.png')

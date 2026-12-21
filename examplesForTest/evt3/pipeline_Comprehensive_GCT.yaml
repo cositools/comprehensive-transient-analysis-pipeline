@@ -390,3 +390,5 @@ general_pipeline_config:
     -70.96845092592254
   true_position_l:
     151.33464251596877
+  simple_light_curve:
+    light_curve.png

@@ -22,6 +22,8 @@ def basic_light_curve(cosipy_yaml_input,lib_dir):
     full_config = Configurator.open(cosipy_yaml_input)
     directory_output =full_config["general_pipeline_config"]["directory_output"]
     anomaly_config =full_config["general_pipeline_config"]["anomaly_config"]
+    simple_light_curve=full_config["general_pipeline_config"]["simple_light_curve"]
+    
     full_config2 = Configurator.open(anomaly_config)
     input_file_name = full_config2["input_file"]
 
@@ -30,4 +32,4 @@ def basic_light_curve(cosipy_yaml_input,lib_dir):
     histo_time = data_full.project('Time')
     fig, ax = plt.subplots()
     histo_time.plot(ax=ax)   
-    fig.savefig(directory_output+"light_curve.png", dpi=300)
+    fig.savefig(directory_output+simple_light_curve, dpi=300)

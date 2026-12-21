@@ -70,6 +70,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     plotting_window =  full_config3["plotting_window"]
     stepinterval = full_config3["step_interval"]
     out_file_cnn = full_config3["file_out"]
+    out_file_image_cnn = full_config3["out_file_image_cnn"]
 
     fileList_AD = list_and_sort_files(directory_output,out_file_AD+'_scan_','.txt')
     file_num=0
@@ -171,7 +172,7 @@ def cnn_locate(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
             transform=ax.get_transform('world'),
             zorder=4
         )
-        plt.savefig(directory_output+'timescan/'+'CNNSignal_'+str(file_num)+'.png')
+        plt.savefig(directory_output+'timescan/'+out_file_image_cnn+'_'+str(file_num)+'.png')
 
         out_file_tmp = out_file_cnn+"_"+str(file_num)+".txt"
         file_CNN_save = open(directory_output+'timescan/'+out_file_tmp,'w')
@@ -238,7 +239,8 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
     plotting_window =  full_config3["plotting_window"]
     stepinterval = full_config3["step_interval"]
     out_file_cnn = full_config3["file_out"]
-    
+    out_file_image_cnn = full_config3["out_file_image_cnn"]
+
     model = CNN3D()
     state = torch.load(lib_dir+model_file)
     model.load_state_dict(state)
@@ -363,7 +365,7 @@ def cnn_locate_ext(cosipy_yaml_input,lib_dir,time_tot_start,time_tot_stop):
             zorder=4
         )
     
-        plt.savefig(directory_output+'CNNSignal_ext'+str(n_t)+'.png')
+        plt.savefig(directory_output+out_file_image_cnn+'_ext'+str(n_t)+'.png')
 
         file_CNN_save = open(directory_output+out_file_cnn+"_ext_"+str(n_t)+".txt",'w')
         print('l= ',coordin_new.l.value*u.deg,' b= ',coordin_new.b.value*u.deg,file=file_CNN_save)

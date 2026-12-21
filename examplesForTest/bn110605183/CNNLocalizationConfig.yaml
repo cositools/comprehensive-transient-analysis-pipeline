@@ -14,3 +14,5 @@ file_out:
   output_cnn
 step_interval:
   10
+out_file_image_cnn:
+  CNNSignal
